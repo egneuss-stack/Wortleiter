@@ -1,0 +1,14 @@
+# Wörter, die NICHT erlaubt sein sollen (eins pro Zeile, # = Kommentar)
+# Abkürzungen / Einheiten / Fragmente
+cmos
+qmm
+msec
+dpi
+ftp
+mux
+sri
+sao
+spe
+peu
+div
+acta

@@ -1,0 +1,49 @@
+// Wird von scripts/build-sw.mjs erzeugt – nicht direkt bearbeiten.
+const VERSION = 'f12269039765';
+const ASSETS = [
+  "./",
+  "./css/style.css",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/icon-maskable-512.png",
+  "./icons/icon.svg",
+  "./index.html",
+  "./js/app.js",
+  "./js/logic/generator.js",
+  "./js/logic/ladder.js",
+  "./js/storage.js",
+  "./manifest.webmanifest",
+  "./puzzles.json",
+  "./words/allowed-4.json",
+  "./words/allowed-5.json",
+  "./words/base-4.json",
+  "./words/base-5.json",
+  "./words/puzzle-4.json",
+  "./words/puzzle-5.json"
+];
+const CACHE = `wortleiter-${VERSION}`;
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('wortleiter-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+// Cache zuerst (voll offline), Netz nur als Ersatz.
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
+  e.respondWith(
+    caches.match(e.request, { ignoreSearch: true }).then((hit) => {
+      if (hit) return hit;
+      return fetch(e.request).catch(() =>
+        e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error(),
+      );
+    }),
+  );
+});

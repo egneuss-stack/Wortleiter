@@ -1,0 +1,4 @@
+# Gültige Wörter, die in igerman98 fehlen
+bammel
+cabrio
+cabrios

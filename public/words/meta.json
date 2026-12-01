@@ -1,0 +1,37 @@
+{
+  "generated": "2026-12-01T22:36:22.112Z",
+  "lengths": {
+    "3": {
+      "allowed": 289,
+      "puzzle": 147,
+      "base": 131
+    },
+    "4": {
+      "allowed": 1501,
+      "puzzle": 766,
+      "base": 611
+    },
+    "5": {
+      "allowed": 4136,
+      "puzzle": 1692,
+      "base": 1040
+    },
+    "6": {
+      "allowed": 8206,
+      "puzzle": 2337,
+      "base": 1392
+    }
+  },
+  "sources": [
+    {
+      "name": "igerman98 (hunspell de_DE)",
+      "license": "GPL-2.0 or GPL-3.0",
+      "author": "Björn Jacke"
+    },
+    {
+      "name": "FrequencyWords (OpenSubtitles 2018)",
+      "license": "CC BY-SA 4.0",
+      "author": "Hermit Dave"
+    }
+  ]
+}
