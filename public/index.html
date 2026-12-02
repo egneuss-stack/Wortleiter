@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Wortleiter</title>
   <meta name="description" content="Ändere einen Buchstaben pro Zug – vom Startwort zum Zielwort.">
-  <meta name="theme-color" content="#15171c" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1a1240" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fff1e0" media="(prefers-color-scheme: light)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.webmanifest">
@@ -18,7 +18,7 @@
   <header class="topbar">
     <button class="icon-btn" id="btn-home" aria-label="Zur Übersicht" hidden>‹</button>
     <h1>Wortleiter</h1>
-    <button class="coin-btn" id="btn-shop" aria-label="Münzen und Shop">🪙 <span id="coin-count">0</span></button>
+    <button class="coin-btn" id="btn-shop" aria-label="Münzen">🪙 <span id="coin-count">0</span></button>
     <button class="icon-btn" id="btn-help" aria-label="Spielregeln">?</button>
   </header>
 
@@ -35,7 +35,6 @@
 
     <section class="row-cards">
       <button class="card nav-card" id="btn-stats"><span>📊</span>Statistik</button>
-      <button class="card nav-card" id="btn-shop-home"><span>🛍️</span>Shop</button>
     </section>
 
     <section class="card">
@@ -69,11 +68,6 @@
       <button class="btn small" type="submit">OK</button>
     </form>
     <div class="keyboard" id="keyboard" aria-label="Bildschirmtastatur"></div>
-  </main>
-
-  <main id="view-shop" class="view" hidden>
-    <h2 class="view-title">Shop</h2>
-    <div id="shop-items" class="levels"></div>
   </main>
 
   <main id="view-stats" class="view" hidden>

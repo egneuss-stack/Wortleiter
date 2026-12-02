@@ -1,16 +1,18 @@
-// Münzen, Shop, starker Tipp und Teilen-Text. Rein und testbar.
+// Münzen, Bonus, starker Tipp und Teilen-Text. Rein und testbar.
 import { hint } from './ladder.js';
 
 export const HINT_COST = 15;
 export const START_COINS = 30;
+export const BONUS_PERFECT = 3; // für ★★★
+export const BONUS_DAILY = 5; // für das erste Lösen des Tagesrätsels
 
-export const THEMES = {
-  standard: { label: 'Standard', price: 0 },
-  ozean: { label: 'Ozean', price: 60 },
-  wald: { label: 'Wald', price: 60 },
-  beere: { label: 'Beere', price: 60 },
-  gold: { label: 'Gold', price: 150 },
-};
+/** Bonus-Münzen beim Lösen. firstDaily = Tagesrätsel heute zum ersten Mal gelöst. */
+export function solveBonus(stars, firstDaily = false) {
+  const items = [];
+  if (stars === 3) items.push({ label: 'Perfekt gelöst', coins: BONUS_PERFECT });
+  if (firstDaily) items.push({ label: 'Tagesrätsel', coins: BONUS_DAILY });
+  return { coins: items.reduce((a, b) => a + b.coins, 0), items };
+}
 
 /**
  * Münzen für einen Zug: 1 Münze für jede Position, die durch diesen Zug zum
@@ -45,21 +47,6 @@ export function payForHint(wallet) {
   if (wallet.tips > 0) return { ok: true, wallet: { ...wallet, tips: wallet.tips - 1 }, paidWith: 'tip' };
   if (wallet.coins >= HINT_COST) return { ok: true, wallet: { ...wallet, coins: wallet.coins - HINT_COST }, paidWith: 'coins' };
   return { ok: false, wallet, missing: HINT_COST - wallet.coins };
-}
-
-/** Kauf im Shop. item: { kind: 'tip' } | { kind: 'theme', id } */
-export function buy(wallet, item) {
-  if (item.kind === 'tip') {
-    if (wallet.coins < HINT_COST) return { ok: false, wallet };
-    return { ok: true, wallet: { ...wallet, coins: wallet.coins - HINT_COST, tips: wallet.tips + 1 } };
-  }
-  if (item.kind === 'theme') {
-    const t = THEMES[item.id];
-    if (!t || wallet.themes.includes(item.id)) return { ok: false, wallet };
-    if (wallet.coins < t.price) return { ok: false, wallet };
-    return { ok: true, wallet: { ...wallet, coins: wallet.coins - t.price, themes: [...wallet.themes, item.id] } };
-  }
-  return { ok: false, wallet };
 }
 
 /**

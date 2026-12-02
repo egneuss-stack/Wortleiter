@@ -2,7 +2,7 @@
 import { WordGraph, validateMove, changedIndex, stars, upper, MoveError } from './logic/ladder.js';
 import { generatePuzzle, DIFFICULTIES, dailyIndex, localDateString, mulberry32 } from './logic/generator.js';
 import * as store from './storage.js';
-import { coinsForMove, strongHint, payForHint, buy, shareText, summarize, THEMES, HINT_COST } from './logic/economy.js';
+import { coinsForMove, strongHint, payForHint, shareText, summarize, solveBonus, HINT_COST } from './logic/economy.js';
 import { lookupMeaning, wiktionaryUrl } from './logic/meaning.js';
 
 const $ = (id) => document.getElementById(id);
@@ -57,7 +57,7 @@ function renderHome() {
     const pool = data.puzzles[key];
     const idx = progress.next[key] || 0;
     const card = document.createElement('section');
-    card.className = 'card level';
+    card.className = `card level level-${key}`;
     const sub = d.ranges.map((r) => `${r.length} Bst., ${r.min}–${r.max} Züge`).join(' oder ');
     card.innerHTML = `
       <div>
@@ -78,8 +78,7 @@ function renderHome() {
 let currentView = 'home';
 function show(view) {
   currentView = view;
-  for (const v of ['home', 'game', 'shop', 'stats']) $(`view-${v}`).hidden = view !== v;
-  if (view === 'shop') renderShop();
+  for (const v of ['home', 'game', 'stats']) $(`view-${v}`).hidden = view !== v;
   if (view === 'stats') renderStats();
   window.scrollTo(0, 0);
   $('btn-home').hidden = view === 'home';
@@ -245,7 +244,8 @@ function showHint() {
     <h2>Tipp nutzen?</h2>
     <p>Der Tipp verrät dir das <strong>komplette nächste Wort</strong> auf dem kürzesten Weg.</p>
     <p class="muted">${free ? `Du hast ${progress.tips} Tipp${progress.tips > 1 ? 's' : ''} im Vorrat.` : `Kostet ${HINT_COST} 🪙 · Du hast ${progress.coins} 🪙.`}</p>
-    <div class="row"><button class="btn" value="no">Abbrechen</button><button class="btn primary" value="yes">${free ? 'Tipp einlösen' : `Für ${HINT_COST} 🪙 kaufen`}</button></div>`,
+    ${!free && progress.coins < HINT_COST ? `<p class="hint-poor">Dir fehlen noch ${HINT_COST - progress.coins} 🪙. Setz Buchstaben auf das Ziel, um Münzen zu sammeln.</p>` : ''}
+    <div class="row"><button class="btn" value="no">Abbrechen</button>${!free && progress.coins < HINT_COST ? '' : `<button class="btn primary" value="yes">${free ? 'Tipp einlösen' : `Für ${HINT_COST} 🪙 kaufen`}</button>`}</div>`,
   (v) => {
     if (v !== 'yes') return;
     const pay = payForHint({ coins: progress.coins, tips: progress.tips });
@@ -258,7 +258,7 @@ function showHint() {
     game.hintIndex = h.index;
     game.hintWord = h.next;
     const left = h.remaining;
-    setMessage(`Tipp: ${upper(h.next)} – ändere Buchstabe ${h.index + 1} zu „${upper(h.letter)}“. Danach noch ${left - 1} ${left - 1 === 1 ? 'Zug' : 'Züge'}.`);
+    setMessage(`Tipp: ${upper(h.next)} – ändere Buchstabe ${h.index + 1} zu „${upper(h.letter)}“. ${left - 1 === 0 ? 'Dann bist du am Ziel!' : `Danach noch ${left - 1} ${left - 1 === 1 ? 'Zug' : 'Züge'}.`}`);
     persistGame();
     renderGame();
   });
@@ -284,6 +284,9 @@ function finish() {
   game.done = true;
   const moves = game.ladder.length - 1;
   const s = stars(moves, game.puzzle.optimum);
+  const firstDaily = game.isDaily && progress.daily.lastSolved !== game.dailyDate;
+  game.bonus = solveBonus(s, firstDaily);
+  progress.coins += game.bonus.coins;
   progress = store.recordSolve(progress, {
     id: game.puzzle.id,
     difficulty: game.puzzle.difficulty,
@@ -297,6 +300,7 @@ function finish() {
     progress.next[game.puzzle.difficulty] = Math.max(progress.next[game.puzzle.difficulty] || 0, game.puzzle.poolIndex + 1);
   }
   persistGame();
+  updateCoins(game.bonus.coins);
   setMessage('Geschafft!', 'success');
   renderGame();
   resultDialog(s);
@@ -316,9 +320,11 @@ function resultDialog(s = 0) {
     ? '<h2>Musterlösung</h2>'
     : `<h2>Geschafft!</h2><p class="stars" aria-label="${s} von 3 Sternen">${'★'.repeat(s)}<span class="off">${'★'.repeat(3 - s)}</span></p>
        <p>Deine Leiter: <strong>${moves}</strong> Züge · Optimum: <strong>${puzzle.optimum}</strong>${moves <= puzzle.optimum ? ' – perfekt!' : ` (+${moves - puzzle.optimum})`}${game.hints ? ` · ${game.hints} Tipp${game.hints > 1 ? 's' : ''}` : ''}</p>`;
-  const streak = game.isDaily && !game.gaveUp ? `<p class="muted">Serie: ${store.currentStreak(progress, localDateString())} Tage</p>` : '';
+  const bonus = !game.gaveUp && game.bonus?.coins
+    ? `<p class="bonus">${game.bonus.items.map((b) => `<span class="chip gold">+${b.coins} 🪙 ${b.label}</span>`).join(' ')}</p>` : '';
+  const streak = game.isDaily && !game.gaveUp ? (() => { const n = store.currentStreak(progress, localDateString()); return `<p class="muted">🔥 Serie: ${n} ${n === 1 ? 'Tag' : 'Tage'}</p>`; })() : '';
   openDialog(`
-    ${head}${streak}
+    ${head}${bonus}${streak}
     <div class="compare">
       ${game.gaveUp ? '' : `<div><h3>Deine</h3>${ladderHTML(ladder)}</div>`}
       <div><h3>Muster</h3>${ladderHTML(puzzle.solution)}</div>
@@ -392,7 +398,7 @@ function meaningsDialog(back) {
   }
 }
 
-// ---------- Münzen, Shop, Statistik ----------
+// ---------- Münzen, Statistik ----------
 function updateCoins(gain = 0) {
   const el = $('coin-count');
   el.textContent = progress.coins;
@@ -404,54 +410,22 @@ function updateCoins(gain = 0) {
     b.dataset.gain = `+${gain}`;
   }
   const hb = $('btn-hint');
-  if (hb) hb.textContent = progress.tips > 0 ? `💡 Tipp (${progress.tips})` : `💡 ${HINT_COST}🪙`;
-}
-
-function applyTheme() {
-  document.documentElement.dataset.theme = progress.theme || 'standard';
-}
-
-function renderShop() {
-  const items = $('shop-items');
-  const tipRow = `
-    <section class="card shop-item">
-      <div><h2>💡 Tipp</h2><p class="muted small">Verrät das komplette nächste Wort. Im Vorrat: ${progress.tips}</p></div>
-      <button class="btn primary" data-buy="tip" ${progress.coins < HINT_COST ? 'disabled' : ''}>${HINT_COST} 🪙</button>
-    </section>`;
-  const themeRows = Object.entries(THEMES).map(([id, t]) => {
-    const owned = progress.themes.includes(id);
-    const active = (progress.theme || 'standard') === id;
-    const btn = active
-      ? '<button class="btn" disabled>Aktiv</button>'
-      : owned
-        ? `<button class="btn" data-use="${id}">Benutzen</button>`
-        : `<button class="btn primary" data-buy-theme="${id}" ${progress.coins < t.price ? 'disabled' : ''}>${t.price} 🪙</button>`;
-    return `
-      <section class="card shop-item">
-        <div class="theme-preview" data-preview="${id}"><span></span><span></span></div>
-        <div class="grow"><h2>Farbe: ${t.label}</h2></div>
-        ${btn}
-      </section>`;
-  }).join('');
-  items.innerHTML = `<p class="muted">Du hast <strong>${progress.coins} 🪙</strong>. Pro Buchstabe, den du auf den richtigen Ziel-Buchstaben setzt, bekommst du 1 🪙.</p>${tipRow}<h3 class="section">Farben</h3>${themeRows}`;
-}
-
-function shopClick(e) {
-  const b = e.target.closest('button');
-  if (!b) return;
-  const wallet = { coins: progress.coins, tips: progress.tips, themes: progress.themes };
-  let r = null;
-  if (b.dataset.buy === 'tip') r = buy(wallet, { kind: 'tip' });
-  if (b.dataset.buyTheme) {
-    r = buy(wallet, { kind: 'theme', id: b.dataset.buyTheme });
-    if (r.ok) progress.theme = b.dataset.buyTheme;
+  if (hb) {
+    hb.innerHTML = progress.tips > 0 ? `💡 Tipp <small>(${progress.tips})</small>` : `💡 Tipp <small>${HINT_COST}🪙</small>`;
+    hb.classList.toggle('poor', progress.tips === 0 && progress.coins < HINT_COST);
   }
-  if (b.dataset.use) progress.theme = b.dataset.use;
-  if (r?.ok) Object.assign(progress, r.wallet);
-  store.saveProgress(progress);
-  applyTheme();
-  updateCoins();
-  renderShop();
+}
+
+function coinsDialog() {
+  openDialog(`
+    <h2>🪙 ${progress.coins} Münzen</h2>
+    <ul class="coin-rules">
+      <li><span class="chip gold">+1</span> für jeden Buchstaben, den du auf den richtigen Ziel-Buchstaben setzt</li>
+      <li><span class="chip gold">+3</span> für eine perfekte Lösung ★★★</li>
+      <li><span class="chip gold">+5</span> für das Tagesrätsel</li>
+      <li><span class="chip pink">−${HINT_COST}</span> für einen Tipp im Rätsel (verrät das nächste Wort)</li>
+    </ul>
+    <div class="row"><button class="btn primary" value="ok">Alles klar</button></div>`);
 }
 
 function renderStats() {
@@ -578,7 +552,7 @@ function helpDialog() {
       <li>Tippe auf einen Buchstaben, dann auf der Tastatur den neuen. Ä, Ö, Ü und ß sind eigene Buchstaben.</li>
       <li><span class="tile tiny match">A</span> = passt schon zum Ziel, <span class="tile tiny changed">A</span> = in diesem Zug geändert.</li>
       <li>So wenige Züge wie möglich: Optimum = ★★★, ein Zug mehr = ★★, sonst ★.</li>
-      <li>🪙 Für jeden Buchstaben, den du auf den richtigen Ziel-Buchstaben setzt, gibt es 1 Münze. Ein Tipp kostet ${HINT_COST} 🪙 und verrät das komplette nächste Wort.</li>
+      <li>🪙 Für jeden Buchstaben, den du auf den richtigen Ziel-Buchstaben setzt, gibt es 1 Münze. Bonus: +3 🪙 für ★★★, +5 🪙 fürs Tagesrätsel. Ein Tipp kostet ${HINT_COST} 🪙 und verrät das komplette nächste Wort.</li>
     </ol>
     <div class="row"><button class="btn primary" value="ok">Los</button></div>`);
 }
@@ -621,14 +595,12 @@ document.addEventListener('keydown', (e) => {
 function wire() {
   buildKeyboard();
   $('btn-home').addEventListener('click', () => {
-    const backToGame = ['shop', 'stats'].includes(currentView) && game && !game.done;
+    const backToGame = currentView === 'stats' && game && !game.done;
     show(backToGame ? 'game' : 'home');
   });
   $('btn-help').addEventListener('click', helpDialog);
-  $('btn-shop').addEventListener('click', () => show('shop'));
-  $('btn-shop-home').addEventListener('click', () => show('shop'));
+  $('btn-shop').addEventListener('click', coinsDialog);
   $('btn-stats').addEventListener('click', () => show('stats'));
-  $('shop-items').addEventListener('click', shopClick);
   $('btn-daily').addEventListener('click', playDaily);
   $('levels').addEventListener('click', (e) => {
     const b = e.target.closest('button');
@@ -655,7 +627,6 @@ function wire() {
 }
 
 async function main() {
-  applyTheme();
   wire();
   updateCoins();
   try {

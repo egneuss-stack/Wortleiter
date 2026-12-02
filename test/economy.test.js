@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WordGraph } from '../public/js/logic/ladder.js';
 import {
-  coinsForMove, strongHint, payForHint, buy, shareText, summarize, HINT_COST,
+  coinsForMove, strongHint, solveBonus, payForHint, shareText, summarize, HINT_COST,
 } from '../public/js/logic/economy.js';
 import { parseWiktionary, cleanWikitext } from '../public/js/logic/meaning.js';
 
@@ -30,17 +30,6 @@ test('Tipp bezahlen: erst Vorrat, dann Münzen, sonst abgelehnt', () => {
   const no = payForHint({ coins: 10, tips: 0 });
   assert.equal(no.ok, false);
   assert.equal(no.missing, 5);
-});
-
-test('Shop', () => {
-  const w = { coins: 70, tips: 0, themes: ['standard'] };
-  assert.deepEqual(buy(w, { kind: 'tip' }).wallet, { ...w, coins: 55, tips: 1 });
-  const t = buy(w, { kind: 'theme', id: 'ozean' });
-  assert.equal(t.ok, true);
-  assert.equal(t.wallet.coins, 10);
-  assert.equal(buy(t.wallet, { kind: 'theme', id: 'ozean' }).ok, false); // schon gekauft
-  assert.equal(buy(w, { kind: 'theme', id: 'gold' }).ok, false); // zu teuer
-  assert.equal(buy({ ...w, coins: 5 }, { kind: 'tip' }).ok, false);
 });
 
 test('Teilen-Text verrät keine Wörter', () => {
@@ -115,4 +104,11 @@ test('Wiktionary: Grundformverweis bei gebeugten Formen', () => {
 
 test('Wikitext bereinigen', () => {
   assert.equal(cleanWikitext("[[a|b]] und [[c]] ''d''"), 'b und c d');
+});
+
+test('Bonus fürs Lösen', () => {
+  assert.equal(solveBonus(3).coins, 3);
+  assert.equal(solveBonus(2).coins, 0);
+  assert.equal(solveBonus(3, true).coins, 8);
+  assert.equal(solveBonus(1, true).coins, 5);
 });
