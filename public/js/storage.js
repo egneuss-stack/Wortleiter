@@ -26,7 +26,20 @@ const EMPTY = {
   best: {}, // Stufe → { solved, threeStars, bestStars, avgOver }
   next: {}, // Stufe → nächster Index im Vorrat
   game: null, // laufendes Spiel
+  coins: 30, // Startguthaben (= START_COINS)
+  tips: 0, // gekaufte Tipps im Vorrat
+  themes: ['standard'],
+  theme: 'standard',
+  history: [], // { id, difficulty, daily, moves, optimum, stars, gaveUp, hints, at }
 };
+
+const HISTORY_MAX = 1000;
+
+/** Spiel im Verlauf festhalten (für Statistik). */
+export function recordHistory(p, entry) {
+  p.history = [...(p.history || []), { ...entry, at: Date.now() }].slice(-HISTORY_MAX);
+  return p;
+}
 
 export function loadProgress() {
   return read(KEY, EMPTY);

@@ -1,10 +1,13 @@
 // UI-Schicht. Alle Spielregeln kommen aus logic/, aller Speicher aus storage.js.
-import { WordGraph, validateMove, changedIndex, hint, stars, upper, MoveError } from './logic/ladder.js';
+import { WordGraph, validateMove, changedIndex, stars, upper, MoveError } from './logic/ladder.js';
 import { generatePuzzle, DIFFICULTIES, dailyIndex, localDateString, mulberry32 } from './logic/generator.js';
 import * as store from './storage.js';
+import { coinsForMove, strongHint, payForHint, buy, shareText, summarize, THEMES, HINT_COST } from './logic/economy.js';
+import { lookupMeaning, wiktionaryUrl } from './logic/meaning.js';
 
 const $ = (id) => document.getElementById(id);
 const LENGTHS = [4, 5];
+const APP_URL = 'https://egneuss-stack.github.io/Wortleiter/';
 const KEYS = ['qwertzuiopü', 'asdfghjklöä', 'yxcvbnmß'];
 
 const data = { allowed: {}, puzzleGraph: {}, allowedGraph: {}, bases: {}, puzzles: null };
@@ -72,9 +75,13 @@ function renderHome() {
   $('report-count').textContent = n ? `${n} Meldung${n === 1 ? '' : 'en'} gespeichert` : 'Keine Meldungen';
 }
 
+let currentView = 'home';
 function show(view) {
-  $('view-home').hidden = view !== 'home';
-  $('view-game').hidden = view !== 'game';
+  currentView = view;
+  for (const v of ['home', 'game', 'shop', 'stats']) $(`view-${v}`).hidden = view !== v;
+  if (view === 'shop') renderShop();
+  if (view === 'stats') renderStats();
+  window.scrollTo(0, 0);
   $('btn-home').hidden = view === 'home';
   if (view === 'home') renderHome();
 }
@@ -115,7 +122,10 @@ function tileRow(word, changed, opts = {}) {
       el.type = 'button';
       el.setAttribute('aria-label', `Buchstabe ${i + 1}: ${upper(ch)}`);
       if (i === game.selected) el.classList.add('selected');
-      if (i === opts.hintIndex) el.classList.add('hinted');
+      if (i === opts.hintIndex) {
+        el.classList.add('hinted');
+        if (game.hintWord) el.dataset.hint = upper(game.hintWord[i]);
+      }
       el.addEventListener('click', () => { game.selected = i; game.hintIndex = null; renderGame(); });
     }
     li.append(el);
@@ -183,10 +193,18 @@ function tryMove(next) {
     game.ladder = game.ladder.slice(0, game.ladder.indexOf(next) + 1);
     setMessage('Kreis geschlossen – zurück zu diesem Wort');
   } else {
+    const prev = current();
     game.ladder.push(next);
+    const earn = coinsForMove(prev, next, game.puzzle.goal, game.coined || []);
+    if (earn.coins) {
+      game.coined = [...(game.coined || []), ...earn.positions];
+      progress.coins += earn.coins;
+      updateCoins(earn.coins);
+    }
     setMessage('');
   }
   game.hintIndex = null;
+  game.hintWord = null;
   if (next === game.puzzle.goal) return finish();
   game.selected = firstDiff();
   persistGame();
@@ -211,23 +229,39 @@ function undo() {
 }
 
 function restart() {
-  const { puzzle, isDaily, dailyDate } = game;
+  const { puzzle, isDaily, dailyDate, coined, hints } = game;
   startGame(puzzle);
-  Object.assign(game, { isDaily, dailyDate });
+  Object.assign(game, { isDaily, dailyDate, coined, hints });
   persistGame();
   renderGame();
 }
 
 function showHint() {
   const n = game.puzzle.goal.length;
-  const h = hint(current(), game.puzzle.goal, data.puzzleGraph[n], allowedGraph(n));
+  const h = strongHint(current(), game.puzzle.goal, data.puzzleGraph[n], allowedGraph(n));
   if (!h) return setMessage('Von hier gibt es keinen Weg – nimm einen Zug zurück.', 'error');
-  game.hints += 1;
-  game.selected = h.index;
-  game.hintIndex = h.index;
-  const left = h.path.length - 1;
-  setMessage(`Ändere Buchstabe ${h.index + 1}. Noch mindestens ${left} ${left === 1 ? 'Zug' : 'Züge'}.`);
-  renderGame();
+  const free = progress.tips > 0;
+  openDialog(`
+    <h2>Tipp nutzen?</h2>
+    <p>Der Tipp verrät dir das <strong>komplette nächste Wort</strong> auf dem kürzesten Weg.</p>
+    <p class="muted">${free ? `Du hast ${progress.tips} Tipp${progress.tips > 1 ? 's' : ''} im Vorrat.` : `Kostet ${HINT_COST} 🪙 · Du hast ${progress.coins} 🪙.`}</p>
+    <div class="row"><button class="btn" value="no">Abbrechen</button><button class="btn primary" value="yes">${free ? 'Tipp einlösen' : `Für ${HINT_COST} 🪙 kaufen`}</button></div>`,
+  (v) => {
+    if (v !== 'yes') return;
+    const pay = payForHint({ coins: progress.coins, tips: progress.tips });
+    if (!pay.ok) return setMessage(`Zu wenig Münzen – dir fehlen ${pay.missing} 🪙`, 'error');
+    progress.coins = pay.wallet.coins;
+    progress.tips = pay.wallet.tips;
+    updateCoins();
+    game.hints += 1;
+    game.selected = h.index;
+    game.hintIndex = h.index;
+    game.hintWord = h.next;
+    const left = h.remaining;
+    setMessage(`Tipp: ${upper(h.next)} – ändere Buchstabe ${h.index + 1} zu „${upper(h.letter)}“. Danach noch ${left - 1} ${left - 1 === 1 ? 'Zug' : 'Züge'}.`);
+    persistGame();
+    renderGame();
+  });
 }
 
 function giveUp() {
@@ -239,6 +273,7 @@ function giveUp() {
     if (v !== 'yes') return;
     game.done = true;
     game.gaveUp = true;
+    store.recordHistory(progress, { id: game.puzzle.id, difficulty: game.puzzle.difficulty, daily: game.isDaily ? game.dailyDate : null, gaveUp: true });
     persistGame();
     renderGame();
     resultDialog();
@@ -257,6 +292,7 @@ function finish() {
     stars: s,
     daily: game.isDaily ? game.dailyDate : undefined,
   });
+  store.recordHistory(progress, { id: game.puzzle.id, difficulty: game.puzzle.difficulty, daily: game.isDaily ? game.dailyDate : null, moves, optimum: game.puzzle.optimum, stars: s, hints: game.hints });
   if (!game.isDaily && game.puzzle.poolIndex != null) {
     progress.next[game.puzzle.difficulty] = Math.max(progress.next[game.puzzle.difficulty] || 0, game.puzzle.poolIndex + 1);
   }
@@ -288,13 +324,161 @@ function resultDialog(s = 0) {
       <div><h3>Muster</h3>${ladderHTML(puzzle.solution)}</div>
     </div>
     <div class="row">
+      <button class="btn" type="button" id="btn-share">📤 Teilen</button>
+      <button class="btn" value="meanings">📖 Wörter</button>
+    </div>
+    <div class="row">
       <button class="btn" value="home">Übersicht</button>
       ${game.isDaily ? '' : '<button class="btn primary" value="next">Nächstes</button>'}
     </div>`,
   (v) => {
     if (v === 'home') show('home');
     if (v === 'next') playNext(puzzle.difficulty, puzzle.random);
+    if (v === 'meanings') meaningsDialog(() => resultDialog(s));
   });
+  $('btn-share').addEventListener('click', () => shareResult(s));
+}
+
+async function shareResult(s) {
+  const { puzzle, ladder } = game;
+  const title = game.isDaily
+    ? `Tagesrätsel ${new Date(game.dailyDate).toLocaleDateString('de-DE')}`
+    : `${DIFFICULTIES[puzzle.difficulty].label}${puzzle.poolIndex != null ? ` Nr. ${puzzle.poolIndex + 1}` : ''}`;
+  const text = shareText({
+    title, moves: ladder.length - 1, optimum: puzzle.optimum, stars: s,
+    ladder: game.gaveUp ? [puzzle.start] : ladder, goal: puzzle.goal, url: APP_URL, gaveUp: game.gaveUp,
+  });
+  const btn = $('btn-share');
+  try {
+    if (navigator.share) {
+      await navigator.share({ text });
+      return;
+    }
+    await navigator.clipboard.writeText(text);
+    if (btn) btn.textContent = '✓ Kopiert';
+  } catch (err) {
+    if (err?.name === 'AbortError') return;
+    try { await navigator.clipboard.writeText(text); if (btn) btn.textContent = '✓ Kopiert'; } catch { if (btn) btn.textContent = 'Teilen nicht möglich'; }
+  }
+}
+
+function escapeHTML(t) {
+  return t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+function meaningsDialog(back) {
+  const words = [...new Set([...game.ladder, ...game.puzzle.solution])];
+  openDialog(`
+    <h2>Wortbedeutungen</h2>
+    <p class="muted small">Quelle: Wiktionary (CC BY-SA). Braucht Internet.</p>
+    <dl class="meanings" id="meanings">${words.map((w) => `<dt>${upper(w)}</dt><dd data-w="${w}" class="muted">lädt …</dd>`).join('')}</dl>
+    <div class="row"><button class="btn primary" value="back">Zurück</button></div>`,
+  () => back?.());
+  if (!navigator.onLine) {
+    for (const dd of document.querySelectorAll('#meanings dd')) dd.textContent = 'Offline – keine Bedeutungen verfügbar.';
+    return;
+  }
+  for (const dd of document.querySelectorAll('#meanings dd')) {
+    lookupMeaning(dd.dataset.w).then((r) => {
+      if (!r.meanings.length) {
+        dd.innerHTML = `Keine Bedeutung gefunden · <a href="${wiktionaryUrl(r.title)}" target="_blank" rel="noopener">Wiktionary</a>`;
+        return;
+      }
+      dd.classList.remove('muted');
+      const via = r.via ? `<span class="muted">Form von ${escapeHTML(r.via)}: </span>` : '';
+      dd.innerHTML = via + r.meanings.slice(0, 2).map(escapeHTML).join(' · ')
+        + ` <a href="${wiktionaryUrl(r.title)}" target="_blank" rel="noopener">mehr</a>`;
+    }).catch(() => { dd.textContent = 'Nicht abrufbar.'; });
+  }
+}
+
+// ---------- Münzen, Shop, Statistik ----------
+function updateCoins(gain = 0) {
+  const el = $('coin-count');
+  el.textContent = progress.coins;
+  if (gain) {
+    const b = $('btn-shop');
+    b.classList.remove('bump');
+    void b.offsetWidth;
+    b.classList.add('bump');
+    b.dataset.gain = `+${gain}`;
+  }
+  const hb = $('btn-hint');
+  if (hb) hb.textContent = progress.tips > 0 ? `💡 Tipp (${progress.tips})` : `💡 ${HINT_COST}🪙`;
+}
+
+function applyTheme() {
+  document.documentElement.dataset.theme = progress.theme || 'standard';
+}
+
+function renderShop() {
+  const items = $('shop-items');
+  const tipRow = `
+    <section class="card shop-item">
+      <div><h2>💡 Tipp</h2><p class="muted small">Verrät das komplette nächste Wort. Im Vorrat: ${progress.tips}</p></div>
+      <button class="btn primary" data-buy="tip" ${progress.coins < HINT_COST ? 'disabled' : ''}>${HINT_COST} 🪙</button>
+    </section>`;
+  const themeRows = Object.entries(THEMES).map(([id, t]) => {
+    const owned = progress.themes.includes(id);
+    const active = (progress.theme || 'standard') === id;
+    const btn = active
+      ? '<button class="btn" disabled>Aktiv</button>'
+      : owned
+        ? `<button class="btn" data-use="${id}">Benutzen</button>`
+        : `<button class="btn primary" data-buy-theme="${id}" ${progress.coins < t.price ? 'disabled' : ''}>${t.price} 🪙</button>`;
+    return `
+      <section class="card shop-item">
+        <div class="theme-preview" data-preview="${id}"><span></span><span></span></div>
+        <div class="grow"><h2>Farbe: ${t.label}</h2></div>
+        ${btn}
+      </section>`;
+  }).join('');
+  items.innerHTML = `<p class="muted">Du hast <strong>${progress.coins} 🪙</strong>. Pro Buchstabe, den du auf den richtigen Ziel-Buchstaben setzt, bekommst du 1 🪙.</p>${tipRow}<h3 class="section">Farben</h3>${themeRows}`;
+}
+
+function shopClick(e) {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const wallet = { coins: progress.coins, tips: progress.tips, themes: progress.themes };
+  let r = null;
+  if (b.dataset.buy === 'tip') r = buy(wallet, { kind: 'tip' });
+  if (b.dataset.buyTheme) {
+    r = buy(wallet, { kind: 'theme', id: b.dataset.buyTheme });
+    if (r.ok) progress.theme = b.dataset.buyTheme;
+  }
+  if (b.dataset.use) progress.theme = b.dataset.use;
+  if (r?.ok) Object.assign(progress, r.wallet);
+  store.saveProgress(progress);
+  applyTheme();
+  updateCoins();
+  renderShop();
+}
+
+function renderStats() {
+  const s = summarize(progress.history || []);
+  const today = localDateString();
+  const max = Math.max(1, s.stars[1], s.stars[2], s.stars[3]);
+  const bar = (n, label) => `<div class="bar-row"><span>${label}</span><div class="bar"><div style="width:${(s.stars[n] / max) * 100}%"></div></div><span>${s.stars[n]}</span></div>`;
+  const diffs = Object.entries(DIFFICULTIES).map(([k, d]) => {
+    const x = s.byDifficulty[k];
+    return `<tr><td>${d.label}</td><td>${x?.solved || 0}</td><td>${x?.three || 0}</td><td>${x?.solved ? `+${(x.overSum / x.solved).toFixed(1)}` : '–'}</td></tr>`;
+  }).join('');
+  const recent = (progress.history || []).slice(-10).reverse().map((h) => `
+    <li><span>${h.daily ? `Tag ${new Date(h.daily).toLocaleDateString('de-DE')}` : DIFFICULTIES[h.difficulty]?.label || ''}</span>
+    <span>${h.gaveUp ? 'aufgegeben' : `${'★'.repeat(h.stars)} ${h.moves}/${h.optimum}`}</span></li>`).join('');
+  $('stats-body').innerHTML = `
+    <section class="tiles">
+      <div class="stat"><strong>${s.solved}</strong><span>gelöst</span></div>
+      <div class="stat"><strong>${Math.round(s.perfectRate * 100)}%</strong><span>perfekt</span></div>
+      <div class="stat"><strong>${store.currentStreak(progress, today)}</strong><span>Serie</span></div>
+      <div class="stat"><strong>${progress.daily.bestStreak}</strong><span>Rekord</span></div>
+    </section>
+    <section class="card"><h2>Sterne</h2>${bar(3, '★★★')}${bar(2, '★★')}${bar(1, '★')}</section>
+    <section class="card"><h2>Pro Stufe</h2>
+      <table class="stat-table"><thead><tr><th></th><th>gelöst</th><th>★★★</th><th>Ø über Optimum</th></tr></thead><tbody>${diffs}</tbody></table>
+    </section>
+    <section class="card"><h2>Zuletzt</h2>${recent ? `<ul class="recent">${recent}</ul>` : '<p class="muted">Noch keine Spiele.</p>'}</section>
+    <section class="card"><p class="muted small">Gespielt: ${s.played} · Aufgegeben: ${s.gaveUp} · Münzen: ${progress.coins} 🪙</p></section>`;
 }
 
 // ---------- Rätsel wählen ----------
@@ -394,6 +578,7 @@ function helpDialog() {
       <li>Tippe auf einen Buchstaben, dann auf der Tastatur den neuen. Ä, Ö, Ü und ß sind eigene Buchstaben.</li>
       <li><span class="tile tiny match">A</span> = passt schon zum Ziel, <span class="tile tiny changed">A</span> = in diesem Zug geändert.</li>
       <li>So wenige Züge wie möglich: Optimum = ★★★, ein Zug mehr = ★★, sonst ★.</li>
+      <li>🪙 Für jeden Buchstaben, den du auf den richtigen Ziel-Buchstaben setzt, gibt es 1 Münze. Ein Tipp kostet ${HINT_COST} 🪙 und verrät das komplette nächste Wort.</li>
     </ol>
     <div class="row"><button class="btn primary" value="ok">Los</button></div>`);
 }
@@ -435,8 +620,15 @@ document.addEventListener('keydown', (e) => {
 // ---------- Verdrahtung ----------
 function wire() {
   buildKeyboard();
-  $('btn-home').addEventListener('click', () => show('home'));
+  $('btn-home').addEventListener('click', () => {
+    const backToGame = ['shop', 'stats'].includes(currentView) && game && !game.done;
+    show(backToGame ? 'game' : 'home');
+  });
   $('btn-help').addEventListener('click', helpDialog);
+  $('btn-shop').addEventListener('click', () => show('shop'));
+  $('btn-shop-home').addEventListener('click', () => show('shop'));
+  $('btn-stats').addEventListener('click', () => show('stats'));
+  $('shop-items').addEventListener('click', shopClick);
   $('btn-daily').addEventListener('click', playDaily);
   $('levels').addEventListener('click', (e) => {
     const b = e.target.closest('button');
@@ -463,7 +655,9 @@ function wire() {
 }
 
 async function main() {
+  applyTheme();
   wire();
+  updateCoins();
   try {
     await loadData();
   } catch (err) {
