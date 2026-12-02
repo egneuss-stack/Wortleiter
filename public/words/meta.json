@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-02T10:20:15.739Z",
+  "generated": "2026-12-02T10:20:32.465Z",
   "lengths": {
     "3": {
       "allowed": 289,
@@ -8,8 +8,8 @@
     },
     "4": {
       "allowed": 1501,
-      "puzzle": 722,
-      "base": 581
+      "puzzle": 720,
+      "base": 579
     },
     "5": {
       "allowed": 4136,
