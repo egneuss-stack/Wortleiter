@@ -243,6 +243,7 @@ function showHint() {
   openDialog(`
     <h2>Tipp nutzen?</h2>
     <p>Der Tipp verrät dir das <strong>komplette nächste Wort</strong> auf dem kürzesten Weg.</p>
+    <p class="muted small">Mit Tipp gibt es höchstens ★★ und keinen Perfekt-Bonus.</p>
     <p class="muted">${free ? `Du hast ${progress.tips} Tipp${progress.tips > 1 ? 's' : ''} im Vorrat.` : `Kostet ${HINT_COST} 🪙 · Du hast ${progress.coins} 🪙.`}</p>
     ${!free && progress.coins < HINT_COST ? `<p class="hint-poor">Dir fehlen noch ${HINT_COST - progress.coins} 🪙. Setz Buchstaben auf das Ziel, um Münzen zu sammeln.</p>` : ''}
     <div class="row"><button class="btn" value="no">Abbrechen</button>${!free && progress.coins < HINT_COST ? '' : `<button class="btn primary" value="yes">${free ? 'Tipp einlösen' : `Für ${HINT_COST} 🪙 kaufen`}</button>`}</div>`,
@@ -283,7 +284,7 @@ function giveUp() {
 function finish() {
   game.done = true;
   const moves = game.ladder.length - 1;
-  const s = stars(moves, game.puzzle.optimum);
+  const s = stars(moves, game.puzzle.optimum, game.hints);
   const firstDaily = game.isDaily && progress.daily.lastSolved !== game.dailyDate;
   game.bonus = solveBonus(s, firstDaily);
   progress.coins += game.bonus.coins;
@@ -319,7 +320,7 @@ function resultDialog(s = 0) {
   const head = game.gaveUp
     ? '<h2>Musterlösung</h2>'
     : `<h2>Geschafft!</h2><p class="stars" aria-label="${s} von 3 Sternen">${'★'.repeat(s)}<span class="off">${'★'.repeat(3 - s)}</span></p>
-       <p>Deine Leiter: <strong>${moves}</strong> Züge · Optimum: <strong>${puzzle.optimum}</strong>${moves <= puzzle.optimum ? ' – perfekt!' : ` (+${moves - puzzle.optimum})`}${game.hints ? ` · ${game.hints} Tipp${game.hints > 1 ? 's' : ''}` : ''}</p>`;
+       <p>Deine Leiter: <strong>${moves}</strong> Züge · Optimum: <strong>${puzzle.optimum}</strong>${moves <= puzzle.optimum ? ' – perfekt!' : ` (+${moves - puzzle.optimum})`}${game.hints ? ` · ${game.hints} Tipp${game.hints > 1 ? 's' : ''} (max. ★★)` : ''}</p>`;
   const bonus = !game.gaveUp && game.bonus?.coins
     ? `<p class="bonus">${game.bonus.items.map((b) => `<span class="chip gold">+${b.coins} 🪙 ${b.label}</span>`).join(' ')}</p>` : '';
   const streak = game.isDaily && !game.gaveUp ? (() => { const n = store.currentStreak(progress, localDateString()); return `<p class="muted">🔥 Serie: ${n} ${n === 1 ? 'Tag' : 'Tage'}</p>`; })() : '';
@@ -551,7 +552,7 @@ function helpDialog() {
       <li>Jedes Zwischenwort muss ein deutsches Wort sein (alle Formen, z. B. HUNDE, GING).</li>
       <li>Tippe auf einen Buchstaben, dann auf der Tastatur den neuen. Ä, Ö, Ü und ß sind eigene Buchstaben.</li>
       <li><span class="tile tiny match">A</span> = passt schon zum Ziel, <span class="tile tiny changed">A</span> = in diesem Zug geändert.</li>
-      <li>So wenige Züge wie möglich: Optimum = ★★★, ein Zug mehr = ★★, sonst ★.</li>
+      <li>So wenige Züge wie möglich: Optimum = ★★★, ein Zug mehr = ★★, sonst ★. Mit Tipp gibt es höchstens ★★.</li>
       <li>🪙 Für jeden Buchstaben, den du auf den richtigen Ziel-Buchstaben setzt, gibt es 1 Münze. Bonus: +3 🪙 für ★★★, +5 🪙 fürs Tagesrätsel. Ein Tipp kostet ${HINT_COST} 🪙 und verrät das komplette nächste Wort.</li>
     </ol>
     <div class="row"><button class="btn primary" value="ok">Los</button></div>`);

@@ -149,9 +149,9 @@ export function hint(current, goal, primaryGraph, fallbackGraph = null) {
   return { index: changedIndex(path[0], path[1]), path };
 }
 
-/** Sterne: optimal = 3, ein Zug mehr = 2, sonst 1. */
-export function stars(moves, optimum) {
-  if (moves <= optimum) return 3;
+/** Sterne: optimal = 3, ein Zug mehr = 2, sonst 1. Mit Tipp höchstens 2. */
+export function stars(moves, optimum, hintsUsed = 0) {
+  if (moves <= optimum) return hintsUsed > 0 ? 2 : 3;
   if (moves === optimum + 1) return 2;
   return 1;
 }

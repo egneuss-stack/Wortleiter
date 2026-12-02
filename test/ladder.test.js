@@ -90,4 +90,8 @@ test('Sterne', () => {
   assert.equal(stars(5, 4), 2);
   assert.equal(stars(6, 4), 1);
   assert.equal(stars(12, 4), 1);
+  // Mit Tipp höchstens 2 Sterne
+  assert.equal(stars(4, 4, 1), 2);
+  assert.equal(stars(5, 4, 2), 2);
+  assert.equal(stars(6, 4, 1), 1);
 });
