@@ -111,6 +111,7 @@ export function reportsAsText(items) {
   const missing = items.filter((i) => i.type === 'missing');
   const invalid = items.filter((i) => i.type === 'invalid');
   const clues = items.filter((i) => i.type === 'clue');
+  const facts = items.filter((i) => i.type === 'schaetz');
   const fmt = (i) => `${i.word}${i.note ? `  # ${i.note}` : ''}  # ${i.context || ''} ${i.at.slice(0, 10)}`;
   return [
     '# whitelist.txt – gültige Wörter, die fehlen',
@@ -121,6 +122,9 @@ export function reportsAsText(items) {
     '',
     '# Wortquiz – gemeldete Hinweise (data/wortquiz/)',
     ...clues.map((i) => `${i.reason || ''}: ${i.context || ''}${i.note ? `  # ${i.note}` : ''}  # ${i.at.slice(0, 10)}`),
+    '',
+    '# Schätz-ma – gemeldete Fragen (data/schaetzma/)',
+    ...facts.map((i) => `${i.reason || ''}: ${i.context || ''}${i.note ? `  # ${i.note}` : ''}  # ${i.at.slice(0, 10)}`),
     '',
   ].join('\n');
 }

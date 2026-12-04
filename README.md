@@ -1,6 +1,6 @@
 # Spielekiste · Wortleiter
 
-Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Spiele: Wortleiter, Wortquiz und Wortknacker.
+Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Spiele: Wortleiter, Wortquiz, Wortknacker, Schätz-ma und 4 Groups.
 
 ## Level
 - `public/levels.json`: 4 Stufen (Leicht, Normal, Mittel, Schwer) × 100 Level, steigend schwerer, plus 365 Tagesrätsel.
@@ -20,6 +20,16 @@ Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Spiele: Wortleiter, W
 - Färbung: erst grün (richtige Stelle), dann gelb nur so oft, wie der Buchstabe noch im Wort übrig ist.
 - Unbegrenzte Versuche: Gold bis 4 (Leicht: bis 3), Silber bis 6, Bronze ab 7; Tipp (20 🪙) → höchstens Silber. Erstes Ergebnis zählt endgültig.
 
+## Schätz-ma
+- Fragen in `data/schaetzma/{leicht,mittel,schwer}.json` (je 40): `q` Frage, `a` Lösung (ganze Zahl), `u` Einheit, `hint` schräger Vergleich, `fact` Aha-Fakt.
+- `npm run build:schaetz` prüft sie und schreibt `public/schaetzma.json`.
+- Ein Versuch. Leicht/Mittel: Gold < 10 %, Silber ≤ 20 %, Bronze ≤ 50 % Abweichung. Schwer: Gold < 20 %, Silber ≤ 40 %, Bronze bis Faktor 2. Münzen 5/3/1, Tipp 5 🪙 (ohne Medaillen-Grenze).
+
+## 4 Groups
+- Rätsel in `data/4groups/{leicht,mittel,schwer}.json` (je 20): `g` = 4 × [Name, 4 Wörter], `alt` = Fallen-Wörter, die scheinbar auch in andere Gruppen (Index) passen.
+- `npm run build:groups` prüft 16 verschiedene Wörter, keine doppelten Gruppen und mit `alt` **genau eine** mögliche Aufteilung; schreibt `public/fourgroups.json`.
+- Unbegrenzte Versuche, Hinweis „3 von 4“. 7 🪙 beim ersten Lösen; Tipp (3 🪙) verrät einen Gruppennamen; Aufgeben zeigt die Lösung ohne Münzen.
+
 ## Struktur
 - `public/js/logic/ladder.js`: reine Wortlogik (Zugprüfung, Graph mit Wildcard-Buckets, BFS, Tipp, Medaillen)
 - `public/js/logic/generator.js`: Rätsel-Generator, Schwierigkeitsstufen, Sortierung, Tagesrätsel-Index
@@ -27,6 +37,8 @@ Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Spiele: Wortleiter, W
 - `public/js/app.js`: UI (Spielekiste, Wortleiter)
 - `public/js/wortquiz.js` + `logic/quiz.js`: Wortquiz
 - `public/js/wortknacker.js` + `logic/knacker.js`: Wortknacker
+- `public/js/schaetzma.js` + `logic/schaetz.js`: Schätz-ma
+- `public/js/fourgroups.js` + `logic/groups.js`: 4 Groups
 - `public/js/tutorial.js`: Anleitungen zum Durchblättern (?-Knopf, beim ersten Öffnen eines Spiels automatisch)
 - `public/js/logic/economy.js`: Münzen, Bonus, Teilen-Text, Statistik
 - `scripts/`: Build der Wortlisten, Level (`generate-levels.mjs`) und des Service Workers

@@ -39,9 +39,16 @@
       <span class="game-text"><strong>Wortknacker</strong><span id="hub-wk-info">Wörter mit Farb-Hinweisen</span></span>
       <span class="chev">›</span>
     </button>
-    <div class="soon-grid">
-      <div class="game-card soon"><span class="game-icon">🎲</span><span class="game-text"><strong>Bald verfügbar</strong><span>Neues Rätsel</span></span></div>
-    </div>
+    <button class="game-card schaetzma" id="btn-open-schaetzma">
+      <span class="game-icon">🤔</span>
+      <span class="game-text"><strong>Schätz-ma</strong><span id="hub-sm-info">Verrückte Fakten schätzen</span></span>
+      <span class="chev">›</span>
+    </button>
+    <button class="game-card fourgroups" id="btn-open-fourgroups">
+      <span class="game-icon">🗂️</span>
+      <span class="game-text"><strong>4 Groups</strong><span id="hub-fg-info">Finde die vier Vierergruppen</span></span>
+      <span class="chev">›</span>
+    </button>
     <p class="footnote">Spielekiste · frei &amp; werbefrei</p>
   </main>
 
@@ -141,6 +148,64 @@
       <button class="btn small" id="wk-giveup">🏳 Aufgeben</button>
     </div>
     <div class="keyboard" id="wk-keyboard" aria-label="Bildschirmtastatur"></div>
+  </main>
+
+  <main id="view-sm" class="view" hidden>
+    <section class="card wq-intro">
+      <h2>🤔 Schätz-ma</h2>
+      <p class="muted">Schätze verrückte Zahlen und Fakten. Je näher du dran bist, desto besser die Medaille – du hast einen Versuch.</p>
+    </section>
+    <section class="levels" id="sm-stages"></section>
+    <p class="footnote">Fragen &amp; Fakten: eigene Recherche – Fehler entdeckt? Im Spiel über ⚑ melden.</p>
+  </main>
+
+  <main id="view-smgame" class="view" hidden>
+    <div class="goal-bar">
+      <span class="tag" id="sm-label"></span>
+      <span class="muted" id="sm-counter"></span>
+    </div>
+    <section class="sm-question" id="sm-question" aria-live="polite"></section>
+    <div class="sm-hint" id="sm-hint" hidden></div>
+    <div class="sm-display" aria-live="polite"><span id="sm-value" class="empty">?</span> <span id="sm-unit"></span></div>
+    <div class="message" id="sm-message" role="status" aria-live="polite"></div>
+    <div class="actions" id="sm-actions">
+      <button class="btn small" id="sm-hint-btn">💡 Tipp</button>
+      <button class="btn small" id="sm-report">⚑ Melden</button>
+    </div>
+    <section class="card sm-result" id="sm-result" hidden></section>
+    <div class="sm-pad" id="sm-pad" aria-label="Zahlenblock"></div>
+  </main>
+
+  <main id="view-fg" class="view" hidden>
+    <section class="card wq-intro">
+      <h2>🗂️ 4 Groups</h2>
+      <p class="muted">16 Wörter, vier Gruppen à vier. Finde heraus, was zusammengehört – jede Gruppe hat ein gemeinsames Thema.</p>
+    </section>
+    <section class="levels" id="fg-stages"></section>
+  </main>
+
+  <main id="view-fggame" class="view" hidden>
+    <div class="goal-bar">
+      <span class="tag" id="fg-label"></span>
+      <span class="muted" id="fg-counter"></span>
+    </div>
+    <div class="fg-solved" id="fg-solved"></div>
+    <div class="fg-hints" id="fg-hints" hidden></div>
+    <div class="fg-grid" id="fg-grid" aria-label="Wortkarten"></div>
+    <div class="message" id="fg-message" role="status" aria-live="polite"></div>
+    <div class="fg-controls" id="fg-controls">
+      <div class="actions">
+        <button class="btn small" id="fg-shuffle">🔀 Mischen</button>
+        <button class="btn small" id="fg-deselect">✕ Abwählen</button>
+        <button class="btn small" id="fg-hint">💡 Tipp</button>
+        <button class="btn small" id="fg-giveup">🏳 Aufgeben</button>
+      </div>
+      <button class="btn primary fg-check" id="fg-check">✓ Prüfen</button>
+    </div>
+    <div class="row" id="fg-after" hidden>
+      <button class="btn" id="fg-list">Rätsel-Liste</button>
+      <button class="btn primary" id="fg-next">Nächstes Rätsel ›</button>
+    </div>
   </main>
 
   <main id="view-stats" class="view" hidden>

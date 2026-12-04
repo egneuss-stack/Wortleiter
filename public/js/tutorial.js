@@ -2,6 +2,8 @@
 import { HINT_COST } from './logic/economy.js';
 import { QUIZ_HINT_POSITION, QUIZ_HINT_WORD, QUIZ_BONUS_CLEAN } from './logic/quiz.js';
 import { KNACKER_HINT_COST, KNACKER_COINS, KNACKER_STAGES, SILVER_MAX } from './logic/knacker.js';
+import { SCHAETZ_COINS, SCHAETZ_HINT_COST } from './logic/schaetz.js';
+import { GROUP_COINS, GROUP_HINT_COST } from './logic/groups.js';
 
 const UP = (ch) => (ch === 'ß' ? 'ẞ' : ch.toUpperCase());
 
@@ -21,17 +23,22 @@ export function demoRow(word, marks = '', label = '') {
   return `<div class="demo-row">${label ? `<span class="demo-label">${label}</span>` : ''}${tiles}</div>`;
 }
 
+/** Beispiel-Karten für 4 Groups: marks pro Karte, s = ausgewählt. */
+function demoCards(words, marks) {
+  return `<div class="demo-cards">${words.map((w, i) => `<span class="fg-card${marks[i] === 's' ? ' selected' : ''}">${w}</span>`).join('')}</div>`;
+}
+
 const clue = (t) => `<div class="demo-clue">${t}</div>`;
 const arrow = '<div class="demo-arrow">↓</div>';
 const medal = (m, t) => `<div class="demo-medal"><span class="medal-star medal-${m}">★</span><span>${t}</span></div>`;
 
 export const TUTORIALS = {
   hub: () => [
-    { icon: '🎲', title: 'Willkommen in der Spielekiste', html: '<p>Kleine Wort-Rätsel für zwischendurch – offline, werbefrei und kostenlos.</p>',
-      visual: '<div class="demo-games"><span>🪜<b>Wortleiter</b></span><span>🧩<b>Wortquiz</b></span><span>🔐<b>Wortknacker</b></span></div>' },
+    { icon: '🎲', title: 'Willkommen in der Spielekiste', html: '<p>Kleine Rätsel für zwischendurch – offline, werbefrei und kostenlos.</p>',
+      visual: '<div class="demo-games"><span>🪜<b>Wortleiter</b></span><span>🧩<b>Wortquiz</b></span><span>🔐<b>Wortknacker</b></span><span>🤔<b>Schätz-ma</b></span><span>🗂️<b>4 Groups</b></span></div>' },
     { icon: '🪙', title: 'Münzen für alle Spiele', html: '<p>Beim Lösen sammelst du Münzen. Sie gelten in <strong>jedem</strong> Spiel – zum Beispiel für Tipps, wenn du festhängst.</p><p class="muted small">Tippe oben auf die Münzen, um zu sehen, wofür es welche gibt.</p>',
       visual: '<div class="demo-coin">🪙 <b>+5</b></div>' },
-    { icon: '⭐', title: 'Sterne sammeln', html: '<p>Jedes Spiel hat Stufen mit vielen Rätseln. Für jedes gelöste Rätsel gibt es Sterne – je besser, desto mehr.</p>',
+    { icon: '⭐', title: 'Sterne sammeln', html: '<p>Jedes Spiel hat Stufen mit vielen Rätseln. Für gelöste Rätsel gibt es Sterne oder Häkchen – je besser, desto mehr.</p>',
       visual: `<div class="demo-medals">${medal('gold', 'Gold')}${medal('silber', 'Silber')}${medal('bronze', 'Bronze')}</div>` },
     { icon: '📱', title: 'Alles bleibt bei dir', html: '<p>Dein Fortschritt wird nur auf diesem Gerät gespeichert. Du kannst jederzeit aufhören und später weitermachen.</p><p class="muted small">Das <strong>?</strong> oben erklärt dir jedes Spiel Schritt für Schritt.</p>',
       visual: '<div class="demo-coin">💾</div>' },
@@ -91,8 +98,35 @@ export const TUTORIALS = {
         visual: demoRow('hau_', 'gggE') },
     ];
   },
-};
+  sm: () => [
+    { icon: '🤔', title: 'Schätz-ma', html: '<p>Hier geht es um verrückte Zahlen und Fakten. Niemand muss es genau wissen – <strong>schätzen</strong> reicht!</p>',
+      visual: '<div class="demo-q">Wie hoch ist der Eiffelturm?</div>' },
+    { icon: '🔢', title: 'Zahl eintippen', html: '<p>Tippe deine Schätzung auf dem Zahlenblock ein. Die Einheit steht schon daneben. Mit <strong>000</strong> geht es bei großen Zahlen schneller.</p>',
+      visual: '<div class="demo-num">300 <small>m</small></div><div class="demo-keys"><span>7</span><span>8</span><span>9</span><span class="hl">000</span></div>' },
+    { icon: '🎯', title: 'Nur ein Versuch', html: '<p>Mit <strong>✓ Schätzen</strong> ist dein Tipp endgültig. Danach siehst du die richtige Zahl – und einen Aha-Fakt dazu.</p>',
+      visual: '<div class="demo-compare"><span>Richtig <b>330 m</b></span><span>Dein Tipp <b>300 m</b></span></div><p class="muted small center">9,1 % daneben</p>' },
+    { icon: '🏅', title: 'Medaillen', html: '<p>Je näher dran, desto besser:</p>',
+      visual: `<div class="demo-medals col">${medal('gold', `Gold – unter 10 % daneben (+${SCHAETZ_COINS.gold} 🪙)`)}${medal('silber', `Silber – bis 20 % (+${SCHAETZ_COINS.silber} 🪙)`)}${medal('bronze', `Bronze – bis 50 % (+${SCHAETZ_COINS.bronze} 🪙)`)}</div><p class="muted small center">Weiter weg: keine Medaille</p>` },
+    { icon: '⚡', title: 'Schwer ist fairer', html: '<p>Auf <strong>Schwer</strong> geht es um riesige Zahlen. Darum gilt: Gold unter 20 %, Silber bis 40 %, Bronze, solange du höchstens um den <strong>Faktor 2</strong> daneben liegst.</p>',
+      visual: '<div class="demo-num">20 <small>Billiarden</small></div>' },
+    { icon: '💡', title: 'Der schräge Tipp', html: `<p>Für <strong>${SCHAETZ_HINT_COST} 🪙</strong> bekommst du einen Vergleich, der beim Schätzen hilft. Die Medaille bleibt trotzdem drin.</p>`,
+      visual: '<div class="demo-clue">Etwa dreieinhalb Fußballfelder – hochkant übereinander.</div>' },
+  ],
 
+  fg: () => [
+    { icon: '🗂️', title: '4 Groups', html: '<p>16 Wörter liegen auf dem Tisch. Sie bilden <strong>vier Gruppen à vier</strong> – jede mit einem gemeinsamen Thema.</p>',
+      visual: demoCards(['SEGEL', 'WIND', 'BLAU', 'KNOTEN', 'ROSE', 'TULPE', 'NELKE', 'LILIE'], '') },
+    { icon: '👆', title: 'Vier antippen', html: '<p>Tippe die vier Wörter an, die deiner Meinung nach zusammengehören, und drücke <strong>✓ Prüfen</strong>.</p>',
+      visual: demoCards(['SEGEL', 'WIND', 'BLAU', 'KNOTEN', 'ROSE', 'TULPE', 'NELKE', 'LILIE'], 'ssss') },
+    { icon: '✅', title: 'Richtig!', html: '<p>Stimmt die Gruppe, werden die Karten grün und verschwinden. Oben steht dann, welches Thema es war.</p>',
+      visual: '<div class="fg-bar demo-bar"><strong>Rund ums Meer</strong><span>SEGEL · WIND · BLAU · KNOTEN</span></div>' },
+    { icon: '🤏', title: 'Knapp daneben', html: '<p>Falsch geraten kostet nichts. Sind 3 von 4 richtig, sagen wir dir das.</p><p class="muted small">Achtung: Manche Wörter passen scheinbar in mehrere Gruppen – die Lösung ist aber immer eindeutig.</p>',
+      visual: '<p class="demo-bad">Knapp! 3 von 4 sind richtig.</p>' },
+    { icon: '📶', title: 'Drei Stufen', html: '<p><strong>Leicht:</strong> klare Kategorien.<br><strong>Mittel:</strong> ein bisschen nachdenken.<br><strong>Schwer:</strong> um die Ecke gedacht – oft mit Wortspielen.</p>', visual: '' },
+    { icon: '🪙', title: 'Münzen und Tipps', html: `<p>Jedes gelöste Rätsel bringt <strong>${GROUP_COINS} 🪙</strong> – egal wie viele Versuche du brauchst.</p><p>Für ${GROUP_HINT_COST} 🪙 verrät ein Tipp den Namen einer offenen Gruppe. Wer aufgibt, sieht die Lösung, bekommt aber keine Münzen.</p>`,
+      visual: '<div class="demo-coin">🪙 <b>+' + GROUP_COINS + '</b></div>' },
+  ],
+};
 /**
  * Öffnet eine Anleitung zum Durchblättern im gemeinsamen Dialog.
  * @param {{openDialog: Function, $: Function}} ctx
