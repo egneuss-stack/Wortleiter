@@ -1,5 +1,5 @@
 // Wird von scripts/build-sw.mjs erzeugt – nicht direkt bearbeiten.
-const VERSION = '1a7258089815';
+const VERSION = '3919c9057f7f';
 const ASSETS = [
   "./",
   "./css/style.css",

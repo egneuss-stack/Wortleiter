@@ -17,8 +17,15 @@ export function createWortsalat(ctx) {
   let path = []; // aktuell gewischte Waben
   let drag = null; // { moved: bool }
   let geo = null; // { w, h } in px
+  let flash = null; // { cells, k } – gefundenes Wort leuchtet kurz auf
+  let flashTimer = 0;
 
-  const prog = () => (ctx.progress().ws ||= { levels: {} });
+  // v2: Wörter überkreuzen sich – alter Fortschritt (Aufteil-Variante) wird verworfen
+  const prog = () => {
+    const p = ctx.progress();
+    if (p.ws?.v !== 2) p.ws = { v: 2, levels: {} };
+    return p.ws;
+  };
   const result = (stage, level) => prog().levels[stage]?.[level];
   const count = (stage) => data.stages[stage].length;
   const maxPoints = (stage) => count(stage) * 3;
@@ -50,7 +57,7 @@ export function createWortsalat(ctx) {
       card.innerHTML = `
         <div class="grow">
           <h2><span class="stage-icon">${STAGE_ICON[key]}</span> ${d.label}</h2>
-          <p class="muted small">${n} Buchstaben · ${d.words[0] === d.words[1] ? d.words[0] : `${d.words[0]}–${d.words[1]}`} Wörter · ${solved}/${count(key)} gelöst</p>
+          <p class="muted small">${n} Buchstaben · ${d.words} Wörter · ${solved}/${count(key)} gelöst</p>
           <div class="progress"><div style="width:${(pts / maxPoints(key)) * 100}%"></div></div>
         </div>
         <div class="points"><strong>${pts}</strong><span>/${maxPoints(key)} ⭐</span></div>`;
@@ -92,20 +99,16 @@ export function createWortsalat(ctx) {
   const dims = () => SALAT_STAGES[game.stage];
   const letters = () => [...level().l];
   const hints = () => game.firstHints.length + game.revealed.length;
-  const owner = () => {
-    const o = new Map();
-    for (const k of game.found) for (const c of level().w[k].p) o.set(c, k);
-    return o;
-  };
 
   function play(stage, n) {
     if (!data.stages[stage]?.[n - 1]) return ctx.show('levels', { stage });
     const r = result(stage, n);
     const all = data.stages[stage][n - 1].w.map((_, k) => k);
     game = r
-      ? { v: 1, stage, level: n, found: all, revealed: [], firstHints: [], bonus: [], bonusCoins: 0, done: true, medal: r.medal }
-      : { v: 1, stage, level: n, found: [], revealed: [], firstHints: [], bonus: [], bonusCoins: 0, done: false };
+      ? { v: 2, stage, level: n, found: all, revealed: [], firstHints: [], bonus: [], bonusCoins: 0, done: true, medal: r.medal }
+      : { v: 2, stage, level: n, found: [], revealed: [], firstHints: [], bonus: [], bonusCoins: 0, done: false };
     path = [];
+    flash = null;
     persist();
     ctx.show('wsgame');
     setMessage(r ? `Schon gelöst: ${MEDALS[r.medal].label}.` : '');
@@ -113,9 +116,10 @@ export function createWortsalat(ctx) {
   }
 
   function resume(saved) {
-    if (!data.stages[saved.stage]?.[saved.level - 1]) return false;
+    if (saved.v !== 2 || !data.stages[saved.stage]?.[saved.level - 1]) return false;
     game = saved;
     path = [];
+    flash = null;
     ctx.show('wsgame');
     setMessage('Weiter geht’s!');
     render();
@@ -165,15 +169,14 @@ export function createWortsalat(ctx) {
 
     layout();
     const board = $('ws-board');
-    const own = owner();
     const L = letters();
+    const lit = new Set(flash?.cells || []);
     const hinted = new Set(game.firstHints.filter((k) => !game.found.includes(k)).map((k) => lv.w[k].p[0]));
     board.querySelectorAll('.ws-hex').forEach((el) => el.remove());
     L.forEach((ch, i) => {
       const { x, y } = center(i);
       const el = document.createElement('div');
-      const k = own.get(i);
-      el.className = `ws-hex${k !== undefined ? ` found c${k}` : ''}${path.includes(i) ? ' sel' : ''}${hinted.has(i) ? ' hint' : ''}`;
+      el.className = `ws-hex${lit.has(i) && !path.includes(i) ? ` flash c${flash.k}` : ''}${path.includes(i) ? ' sel' : ''}${hinted.has(i) ? ' hint' : ''}`;
       el.style.left = `${x - geo.w / 2}px`;
       el.style.top = `${y - geo.h / 2}px`;
       el.dataset.i = i;
@@ -227,7 +230,13 @@ export function createWortsalat(ctx) {
     return dist < geo.h * 0.42 ? best : -1;
   }
 
-  const usable = (i) => i >= 0 && !owner().has(i);
+  const usable = (i) => i >= 0;
+
+  function lightUp(cells, k) {
+    flash = { cells, k };
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => { flash = null; if (game && !$('view-wsgame').hidden) render(); }, 1200);
+  }
 
   function extend(i) {
     if (!usable(i)) return false;
@@ -275,10 +284,12 @@ export function createWortsalat(ctx) {
     const lv = level();
     const L = letters();
     const word = path.map((i) => L[i]).join('');
-    const k = lv.w.findIndex((x, j) => !game.found.includes(j) && x.w === word && x.p.join() === path.join());
+    const k = lv.w.findIndex((x, j) => !game.found.includes(j) && x.w === word);
+    const cells = path;
     path = [];
     if (k >= 0) {
       game.found.push(k);
+      lightUp(cells, k);
       setMessage(`✓ ${big(word)}`, 'success');
       if (game.found.length === lv.w.length) return finish();
       persist();
@@ -361,6 +372,7 @@ export function createWortsalat(ctx) {
       game.revealed.push(k);
       game.found.push(k);
       path = [];
+      lightUp(lv.w[k].p, k);
       setMessage(`🔍 ${big(lv.w[k].w)}`);
       if (game.found.length === lv.w.length) return finish();
       persist();

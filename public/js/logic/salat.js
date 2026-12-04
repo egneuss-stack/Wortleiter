@@ -1,10 +1,11 @@
 // Wortsalat: reine Logik. Wabenraster mit flachen Waben in Spalten,
 // ungerade Spalten sind um eine halbe Wabe nach unten versetzt. Index = r * cols + c.
+// Gesuchte Wörter überkreuzen sich; Buchstaben bleiben nach dem Finden frei.
 
 export const SALAT_STAGES = {
-  leicht: { label: 'Leicht', cols: 3, rows: 4, lengths: [3, 5], words: [3, 3], slots: true },
-  mittel: { label: 'Mittel', cols: 4, rows: 5, lengths: [4, 6], words: [4, 5], slots: true },
-  schwer: { label: 'Schwer', cols: 5, rows: 6, lengths: [5, 8], words: [5, 5], slots: false },
+  leicht: { label: 'Leicht', cols: 3, rows: 4, lengths: [3, 5], words: 4, slots: true },
+  mittel: { label: 'Mittel', cols: 4, rows: 5, lengths: [4, 6], words: 6, slots: true },
+  schwer: { label: 'Schwer', cols: 5, rows: 6, lengths: [5, 8], words: 8, slots: false },
 };
 export const SALAT_HINT_FIRST = 10; // erster Buchstabe leuchtet
 export const SALAT_HINT_WORD = 25; // ganzes Wort aufdecken

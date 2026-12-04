@@ -1,14 +1,17 @@
 #!/usr/bin/env node
-// Erzeugt public/wortsalat.json: je Stufe 50 Level. Das Raster wird lückenlos in die gesuchten
-// Wörter zerlegt; jedes gesuchte Wort hat genau einen Weg. Bonuswörter (alle anderen gültigen
-// Wörter, die sich im Raster wischen lassen) werden vorberechnet.
+// Erzeugt public/wortsalat.json: je Stufe 50 Level. Die gesuchten Wörter überkreuzen sich
+// (teilen sich Waben mit gleichem Buchstaben); übrige Waben bekommen Füllbuchstaben.
+// Bonuswörter = häufige Wörter (Grundformen-Listen), die sich im Raster wischen lassen.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SALAT_STAGES, neighbors, findPaths } from '../public/js/logic/salat.js';
+import { SALAT_STAGES, neighbors } from '../public/js/logic/salat.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LEVELS = 50;
+const MIN_COVER = 0.7; // mindestens so viele Waben gehören zu gesuchten Wörtern
+const MAX_BONUS = { leicht: 8, mittel: 14, schwer: 26 };
+const FILLER = 'eeeeennnnriisssattdhulgcmobkfwz';
 
 function rng(seed) {
   let a = seed >>> 0;
@@ -22,84 +25,41 @@ function rng(seed) {
 }
 const shuffle = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-// Wortpool
-const pool = {};
-for (const w of new Set(readFileSync(join(ROOT, 'data/wortsalat/nomen.txt'), 'utf8').split('\n').filter((l) => !l.startsWith('#')).join(' ').split(/\s+/).filter(Boolean))) {
-  (pool[[...w].length] ||= []).push(w);
-}
-// Wörterbuch für Bonuswörter (3–8)
-const allowed = new Set();
-for (let n = 3; n <= 8; n++) for (const w of JSON.parse(readFileSync(join(ROOT, `public/words/allowed-${n}.json`), 'utf8'))) allowed.add(w);
+// Gesuchte Wörter: handverlesene Nomen
+const nouns = [...new Set(readFileSync(join(ROOT, 'data/wortsalat/nomen.txt'), 'utf8').split('\n').filter((l) => !l.startsWith('#')).join(' ').split(/\s+/).filter(Boolean))];
+// Bonuswörter: Grundformen (häufig) + Nomen
+const dict = new Set(nouns.filter((w) => [...w].length <= 8));
+for (let n = 3; n <= 8; n++) for (const w of JSON.parse(readFileSync(join(ROOT, `public/words/base-${n}.json`), 'utf8'))) dict.add(w);
 const prefixes = new Set();
-for (const w of allowed) for (let k = 1; k <= w.length; k++) prefixes.add(w.slice(0, k));
-for (const list of Object.values(pool)) for (const w of list) { allowed.add(w); for (let k = 1; k <= w.length; k++) prefixes.add(w.slice(0, k)); }
+for (const w of dict) for (let k = 1; k <= w.length; k++) prefixes.add(w.slice(0, k));
 
-/** Mögliche Längen-Kombinationen für eine Stufe. */
-function combos(d) {
-  const total = d.cols * d.rows;
-  const out = [];
-  const [lo, hi] = d.lengths;
-  (function go(rest, min, acc) {
-    if (acc.length > d.words[1]) return;
-    if (rest === 0) { if (acc.length >= d.words[0]) out.push(acc); return; }
-    for (let l = min; l <= Math.min(hi, rest); l++) go(rest - l, l, [...acc, l]);
-  })(total, lo, []);
-  return out;
-}
-
-/** Zerlegt das Raster zufällig in Wege der gegebenen Längen. */
-function partition(cols, rows, lengths, r) {
-  const n = cols * rows;
-  const owner = new Array(n).fill(-1);
-  const paths = [];
-  const free = (i) => owner[i] === -1;
-  function componentsOk(minLen) {
-    const seen = new Set();
-    for (let i = 0; i < n; i++) {
-      if (!free(i) || seen.has(i)) continue;
-      let size = 0;
-      const stack = [i]; seen.add(i);
-      while (stack.length) { const x = stack.pop(); size++; for (const y of neighbors(x, cols, rows)) if (free(y) && !seen.has(y)) { seen.add(y); stack.push(y); } }
-      if (size < minLen) return false;
-    }
-    return true;
-  }
-  let budget = 4000;
-  function place(rest) {
-    if (!rest.length) return true;
+/** Weg für `word` suchen, der vorhandene Buchstaben nur bei Gleichheit kreuzt. */
+function placeWord(grid, word, cols, rows, r, mustCross) {
+  const w = [...word];
+  const n = grid.length;
+  let budget = 3000;
+  const path = [];
+  const used = new Set();
+  function go(i, k) {
     if (--budget < 0) return false;
-    // Startwabe: die freie Wabe mit den wenigsten freien Nachbarn
-    let start = -1; let best = 9;
-    for (let i = 0; i < n; i++) if (free(i)) { const d = neighbors(i, cols, rows).filter(free).length; if (d < best) { best = d; start = i; } }
-    for (const L of shuffle([...new Set(rest)], r)) {
-      const restAfter = [...rest]; restAfter.splice(restAfter.indexOf(L), 1);
-      const path = [start];
-      owner[start] = paths.length;
-      const ok = (function grow() {
-        if (path.length === L) {
-          if (!componentsOk(restAfter.length ? Math.min(...restAfter) : 1)) return false;
-          paths.push([...path]);
-          if (place(restAfter)) return true;
-          paths.pop();
-          return false;
-        }
-        for (const nb of shuffle(neighbors(path[path.length - 1], cols, rows).filter(free), r)) {
-          owner[nb] = paths.length; path.push(nb);
-          if (grow()) return true;
-          path.pop(); owner[nb] = -1;
-          if (budget < 0) return false;
-        }
-        return false;
-      })();
-      if (ok) return true;
-      owner[start] = -1;
+    if (used.has(i)) return false;
+    if (grid[i] !== null && grid[i] !== w[k]) return false;
+    path.push(i); used.add(i);
+    if (k === w.length - 1) {
+      const cross = path.filter((c) => grid[c] !== null).length;
+      const fresh = path.length - cross;
+      if (fresh >= 1 && (!mustCross || cross >= 1)) return true;
+    } else {
+      for (const nb of shuffle(neighbors(i, cols, rows), r)) if (go(nb, k + 1)) return true;
     }
+    path.pop(); used.delete(i);
     return false;
   }
-  return place(lengths) ? paths : null;
+  for (const s of shuffle([...Array(n).keys()], r)) if (go(s, 0)) return [...path];
+  return null;
 }
 
-/** Alle gültigen Wörter (3–8), die sich im Raster wischen lassen. */
+/** Alle Wörterbuch-Wörter (3–8), die sich im Raster wischen lassen. */
 function allWords(letters, cols, rows) {
   const found = new Set();
   const used = new Set();
@@ -107,49 +67,67 @@ function allWords(letters, cols, rows) {
     const t = s + letters[i];
     if (!prefixes.has(t)) return;
     used.add(i);
-    if (t.length >= 3 && allowed.has(t)) found.add(t);
-    if (t.length < 8) for (const n of neighbors(i, cols, rows)) if (!used.has(n)) go(n, t);
+    if (t.length >= 3 && dict.has(t)) found.add(t);
+    if (t.length < 8) for (const nb of neighbors(i, cols, rows)) if (!used.has(nb)) go(nb, t);
     used.delete(i);
   }
   for (let i = 0; i < letters.length; i++) go(i, '');
   return found;
 }
 
+/** Wie oft lässt sich `word` im Raster wischen (nur ob 0 / >0 interessiert). */
+function occurs(letters, word, cols, rows) {
+  const w = [...word];
+  const used = new Set();
+  function go(i, k) {
+    if (used.has(i) || letters[i] !== w[k]) return false;
+    if (k === w.length - 1) return true;
+    used.add(i);
+    for (const nb of neighbors(i, cols, rows)) if (go(nb, k + 1)) { used.delete(i); return true; }
+    used.delete(i);
+    return false;
+  }
+  return letters.some((_, i) => go(i, 0));
+}
+
 const out = { stages: {} };
 for (const [stage, d] of Object.entries(SALAT_STAGES)) {
-  const r = rng({ leicht: 11, mittel: 22, schwer: 33 }[stage]);
-  const options = combos(d);
-  const usedWords = new Set();
+  const r = rng({ leicht: 101, mittel: 202, schwer: 303 }[stage]);
+  const n = d.cols * d.rows;
+  const cand = nouns.filter((w) => { const l = [...w].length; return l >= d.lengths[0] && l <= d.lengths[1]; });
+  const usedCount = new Map();
   const levels = [];
   let tries = 0;
   while (levels.length < LEVELS) {
-    if (++tries > 20000) throw new Error(`${stage}: zu wenige passende Level`);
-    const lengths = shuffle(options[Math.floor(r() * options.length)], r);
-    const paths = partition(d.cols, d.rows, lengths, r);
-    if (!paths) continue;
+    if (++tries > 50000) throw new Error(`${stage}: zu wenige passende Level`);
+    const grid = new Array(n).fill(null);
     const words = [];
-    for (const p of paths) {
-      const cand = shuffle((pool[p.length] || []).filter((w) => !usedWords.has(w) && !words.includes(w)), r);
-      if (!cand.length) break;
-      words.push(cand[0]);
+    // Bisher unbenutzte Wörter zuerst
+    const order = shuffle(cand, r).sort((a, b) => (usedCount.get(a) || 0) - (usedCount.get(b) || 0));
+    for (const w of order) {
+      if (words.length === d.words) break;
+      if (words.some((x) => x.w === w || x.w.includes(w) || w.includes(x.w))) continue;
+      const p = placeWord(grid, w, d.cols, d.rows, r, words.length > 0);
+      if (!p) continue;
+      const ch = [...w];
+      p.forEach((c, j) => { grid[c] = ch[j]; });
+      words.push({ w, p });
     }
-    if (words.length !== paths.length) continue;
-    const letters = new Array(d.cols * d.rows);
-    paths.forEach((p, k) => {
-      const w = [...words[k]];
-      const seq = r() < 0.5 ? p : [...p].reverse();
-      seq.forEach((cell, j) => { letters[cell] = w[j]; });
-      paths[k] = seq;
-    });
-    // Jedes gesuchte Wort genau einmal im Raster
-    if (words.some((w) => findPaths(letters, w, d.cols, d.rows).length !== 1)) continue;
-    const targets = new Set(words);
+    if (words.length < d.words) continue;
+    const covered = grid.filter((x) => x !== null).length;
+    if (covered < n * MIN_COVER) continue;
+    const letters = grid.map((x) => x ?? FILLER[Math.floor(r() * FILLER.length)]);
+    const targets = new Set(words.map((x) => x.w));
+    // Kein gesuchtes Wort darf im anderen stecken; alle müssen wischbar sein (sind sie per Bau)
+    if (words.some((x) => !occurs(letters, x.w, d.cols, d.rows))) continue;
     const bonus = [...allWords(letters, d.cols, d.rows)].filter((w) => !targets.has(w)).sort();
-    words.forEach((w) => usedWords.add(w));
-    levels.push({ l: letters.join(''), w: words.map((w, k) => ({ w, p: paths[k] })), b: bonus });
+    if (bonus.length > MAX_BONUS[stage]) continue;
+    words.forEach((x) => usedCount.set(x.w, (usedCount.get(x.w) || 0) + 1));
+    levels.push({ l: letters.join(''), w: words, b: bonus });
   }
   out.stages[stage] = levels;
-  const avgBonus = (levels.reduce((a, x) => a + x.b.length, 0) / levels.length).toFixed(1);
-  console.log(`${stage}: ${levels.length} Level, ${usedWords.size} Wörter, Ø ${avgBonus} Bonuswörter, ${tries} Versuche`);
+  const avg = (f) => (levels.reduce((a, x) => a + f(x), 0) / levels.length).toFixed(1);
+  const repeats = [...usedCount.values()].filter((v) => v > 1).length;
+  console.log(`${stage}: ${levels.length} Level, ${usedCount.size} Wörter (${repeats} mehrfach), Ø ${avg((x) => x.b.length)} Bonus, Ø ${avg((x) => [...new Set(x.w.flatMap((y) => y.p))].length)}/${n} Waben belegt, ${tries} Versuche`);
 }
 writeFileSync(join(ROOT, 'public/wortsalat.json'), JSON.stringify(out));
