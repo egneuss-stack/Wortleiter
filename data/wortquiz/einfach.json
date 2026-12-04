@@ -1,0 +1,22 @@
+[
+  ["hund", ["rund", "Ein Ball ist …"], ["mund", "Damit isst und sprichst du"], ["mond", "Er leuchtet nachts am Himmel"], ["mord", "Tötung – Thema in fast jedem Krimi"]],
+  ["haus", ["maus", "Die Katze jagt die …"], ["laus", "Ihm ist eine … über die Leber gelaufen"], ["laut", "Gegenteil von leise"], ["haut", "Das größte Organ des Menschen"]],
+  ["baum", ["raum", "Zimmer – oder das Weltall"], ["raub", "Diebstahl mit Gewalt"], ["taub", "Wer nichts hört, ist …"], ["laub", "Im Herbst fällt es von den Bäumen"]],
+  ["kalt", ["halt", "Stopp! … !"], ["hals", "Darauf sitzt der Kopf"], ["halb", "Die Hälfte: eine … Stunde"], ["kalb", "Junges der Kuh"]],
+  ["rose", ["hose", "Jeans sind eine Art …"], ["hase", "Er hat lange Ohren und hoppelt"], ["nase", "Damit riechst du"], ["vase", "Darin stehen Blumen"]],
+  ["sand", ["hand", "Fünf Finger hat jede …"], ["wand", "Sie trennt zwei Zimmer"], ["wald", "Hier stehen viele Bäume"], ["bald", "In Kürze, demnächst"]],
+  ["ball", ["fall", "Den löst der Kommissar im Krimi"], ["fell", "Pelz eines Tieres"], ["hell", "Gegenteil von dunkel"], ["held", "Superman ist ein …"]],
+  ["wolf", ["golf", "Sport mit kleinem Ball und Loch"], ["gold", "Reden ist Silber, Schweigen ist …"], ["geld", "Damit bezahlt man"], ["gelb", "Farbe der Zitrone"]],
+  ["tanz", ["ganz", "Vollständig, komplett"], ["gans", "Im November gibt es die Martins…"], ["gang", "Flur – oder Schaltstufe im Auto"], ["lang", "Gegenteil von kurz"]],
+  ["wein", ["bein", "Damit läufst du"], ["beil", "Kleine Axt"], ["teil", "Ein Stück vom Ganzen"], ["teig", "Daraus backt man Brot und Kuchen"]],
+  ["ring", ["rind", "Kuh, Ochse oder Stier"], ["kind", "Noch kein Erwachsener"], ["wind", "Er weht und lässt Drachen steigen"], ["wild", "Nicht zahm"]],
+  ["herz", ["herr", "Anrede: Sehr geehrter … Müller"], ["heer", "Armee"], ["meer", "Nordsee und Ostsee"], ["mehr", "Gegenteil von weniger"]],
+  ["lamm", ["kamm", "Damit kämmst du dich"], ["damm", "Schutzwall am Wasser"], ["dame", "Feine Frau – und eine Figur im Schach"], ["name", "Wie heißt du? Sag mir deinen …"]],
+  ["bier", ["tier", "Hund, Katze, Maus: jedes ist ein …"], ["vier", "Zahl nach drei"], ["viel", "Gegenteil von wenig"], ["ziel", "Hier endet das Rennen"]],
+  ["loch", ["koch", "Er arbeitet in der Restaurantküche"], ["hoch", "Gegenteil von tief"], ["doch", "„Das stimmt nicht!“ – „…!“"], ["noch", "… einmal, bitte!"]],
+  ["lied", ["lieb", "Nett und artig: ein …es Kind"], ["dieb", "Er stiehlt"], ["sieb", "Damit gießt man Nudeln ab"], ["sieg", "Gegenteil von Niederlage"]],
+  ["buch", ["bach", "Kleiner Fluss"], ["dach", "Oben auf dem Haus"], ["fach", "Mathe ist ein Schul…"], ["wach", "Gegenteil von schlafend"]],
+  ["nest", ["rest", "Was übrig bleibt"], ["test", "Prüfung, Klassenarbeit"], ["fest", "Feier, Party"], ["fast", "Beinahe"]],
+  ["zahn", ["hahn", "Er kräht am Morgen"], ["bahn", "Die Deutsche …"], ["kahn", "Kleines Ruderboot"], ["kahl", "Ohne Haare, ohne Blätter"]],
+  ["mann", ["wann", "Frage nach der Zeit"], ["dann", "Erst das eine, … das andere"], ["dank", "Vielen …!"], ["bank", "Darauf sitzt man im Park"]]
+]
