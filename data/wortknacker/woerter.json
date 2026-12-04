@@ -1,0 +1,5 @@
+{
+  "leicht": ["haus", "kind", "hand", "auto", "buch", "geld", "zeit", "baum", "hund", "bett", "kopf", "land", "film", "luft", "brot", "wald", "bild", "ziel", "glas", "ball", "rose", "nase", "mond", "berg", "gras", "tanz", "dach", "kalt", "warm", "blau", "tief", "gold", "boot", "park", "witz", "flug", "knie", "hexe", "kurs", "pech"],
+  "normal": ["abend", "stadt", "musik", "essen", "angst", "platz", "feuer", "licht", "spiel", "nacht", "woche", "liebe", "glück", "hilfe", "frage", "tisch", "hotel", "kampf", "traum", "reise", "sonne", "karte", "küche", "insel", "stein", "natur", "farbe", "vogel", "radio", "fisch", "milch", "kunst", "stuhl", "regen", "panik", "jacke", "zunge", "sturm", "hütte", "tiger"],
+  "schwer": ["schnee", "brille", "zucker", "hammer", "tunnel", "teller", "fieber", "zauber", "rätsel", "museum", "butter", "kissen", "gemüse", "rakete", "daumen", "zirkus", "rezept", "herbst", "donner", "silber", "frosch", "glocke", "löffel", "flagge", "balkon", "gipfel", "spinne", "flamme", "schere", "gitter", "grippe", "drache", "kneipe", "tennis", "vulkan", "pulver", "kuppel", "sattel", "sessel", "tugend"]
+}
