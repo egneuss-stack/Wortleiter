@@ -2,7 +2,7 @@
 import { upper, MEDALS } from './logic/ladder.js';
 import {
   KNACKER_STAGES, KNACKER_HINT_COST, KNACKER_COINS, scoreGuess, knackerMedal, knackerPoints,
-  lockedLetters, nextReveal, keyboardState,
+  lockedLetters, nextReveal, keyboardState, goldMax, SILVER_MAX,
 } from './logic/knacker.js';
 
 const STAGE_ICON = { leicht: '🌱', normal: '🌊', schwer: '⚡' };
@@ -44,7 +44,7 @@ export function createWortknacker(ctx) {
       card.innerHTML = `
         <div class="grow">
           <h2><span class="stage-icon">${STAGE_ICON[key]}</span> ${d.label}</h2>
-          <p class="muted small">${d.length} Buchstaben · ${solved}/${count(key)} geknackt</p>
+          <p class="muted small">${d.length} Buchstaben · Gold bis ${d.gold} Versuche · ${solved}/${count(key)} geknackt</p>
           <div class="progress"><div style="width:${(pts / maxPoints(key)) * 100}%"></div></div>
         </div>
         <div class="points"><strong>${pts}</strong><span>/${maxPoints(key)} ⭐</span></div>`;
@@ -161,7 +161,7 @@ export function createWortknacker(ctx) {
     const tries = game.rows.length;
     $('wk-counter').textContent = game.done
       ? (game.gaveUp ? 'Aufgegeben' : `Geknackt in ${tries}`)
-      : `Versuch ${tries + 1} · ${tries < 4 ? 'Gold möglich' : tries < 6 ? 'Silber möglich' : 'Bronze'}`;
+      : `Versuch ${tries + 1} · ${tries < goldMax(game.stage) ? 'Gold möglich' : tries < SILVER_MAX ? 'Silber möglich' : 'Bronze'}`;
 
     const board = $('wk-board');
     board.replaceChildren();
@@ -242,7 +242,7 @@ export function createWortknacker(ctx) {
 
   function finish() {
     game.done = true;
-    const m = knackerMedal(game.rows.length, game.hints);
+    const m = knackerMedal(game.rows.length, game.hints, game.stage);
     const coins = KNACKER_COINS[m];
     saveResult({ medal: m });
     ctx.progress().coins += coins;
@@ -346,7 +346,7 @@ export function createWortknacker(ctx) {
         <li>Nach jedem Versuch: <span class="tile tiny wk-green">A</span> richtig an dieser Stelle, <span class="tile tiny wk-yellow">A</span> kommt vor, aber woanders, <span class="tile tiny wk-grey">A</span> kommt nicht (mehr) vor.</li>
         <li>Ein Buchstabe wird nur so oft markiert, wie er im Wort vorkommt.</li>
         <li>Grüne Buchstaben bleiben in der nächsten Reihe stehen – du füllst nur die Lücken.</li>
-        <li>Unbegrenzt viele Versuche: ${medalStar('gold')} Gold bis 4, ${medalStar('silber')} Silber bis 6, ${medalStar('bronze')} Bronze ab 7. Nur gültige Wörter zählen.</li>
+        <li>Unbegrenzt viele Versuche: ${medalStar('gold')} Gold bis ${game ? goldMax(game.stage) : 4} Versuche${!game || game.stage !== 'leicht' ? ' (Leicht: bis 3)' : ''}, ${medalStar('silber')} Silber bis ${SILVER_MAX}, ${medalStar('bronze')} Bronze ab ${SILVER_MAX + 1}. Nur gültige Wörter zählen.</li>
         <li>💡 Für ${KNACKER_HINT_COST} 🪙 deckst du einen Buchstaben auf – dann höchstens Silber.</li>
         <li>Das erste Ergebnis zählt: Gold +${KNACKER_COINS.gold} 🪙, Silber +${KNACKER_COINS.silber} 🪙, Bronze +${KNACKER_COINS.bronze} 🪙.</li>
       </ol>

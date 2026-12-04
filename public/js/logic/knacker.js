@@ -1,9 +1,9 @@
 // Wortknacker: reine Spiellogik (ohne DOM).
 
 export const KNACKER_STAGES = {
-  leicht: { label: 'Leicht', length: 4 },
-  normal: { label: 'Normal', length: 5 },
-  schwer: { label: 'Schwer', length: 6 },
+  leicht: { label: 'Leicht', length: 4, gold: 3 },
+  normal: { label: 'Normal', length: 5, gold: 4 },
+  schwer: { label: 'Schwer', length: 6, gold: 4 },
 };
 
 export const KNACKER_HINT_COST = 20;
@@ -35,9 +35,14 @@ export function scoreGuess(guess, answer) {
   return res;
 }
 
+export const SILVER_MAX = 6;
+
+/** Höchstzahl Versuche für Gold in einer Stufe (Leicht 3, sonst 4). */
+export const goldMax = (stage) => KNACKER_STAGES[stage]?.gold ?? 4;
+
 /** Medaille nach Zahl der Versuche; mit Tipp höchstens Silber. */
-export function knackerMedal(attempts, hints = 0) {
-  const m = attempts <= 4 ? 'gold' : attempts <= 6 ? 'silber' : 'bronze';
+export function knackerMedal(attempts, hints = 0, stage = 'normal') {
+  const m = attempts <= goldMax(stage) ? 'gold' : attempts <= SILVER_MAX ? 'silber' : 'bronze';
   return hints > 0 && m === 'gold' ? 'silber' : m;
 }
 

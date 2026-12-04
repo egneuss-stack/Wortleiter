@@ -31,6 +31,12 @@ test('Medaillen nach Versuchen, Tipp höchstens Silber', () => {
   assert.equal(knackerMedal(20), 'bronze');
   assert.equal(knackerMedal(3, 1), 'silber');
   assert.equal(knackerMedal(8, 1), 'bronze');
+  // Leicht: Gold nur bis 3 Versuche
+  assert.equal(knackerMedal(3, 0, 'leicht'), 'gold');
+  assert.equal(knackerMedal(4, 0, 'leicht'), 'silber');
+  assert.equal(knackerMedal(4, 0, 'schwer'), 'gold');
+  assert.equal(knackerMedal(6, 0, 'leicht'), 'silber');
+  assert.equal(knackerMedal(7, 0, 'leicht'), 'bronze');
   assert.equal(knackerPoints({ 1: { medal: 'gold' }, 2: { medal: 'bronze' }, 3: { gaveUp: true, medal: null } }), 4);
 });
 

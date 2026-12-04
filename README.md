@@ -18,7 +18,7 @@ Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Spiele: Wortleiter, W
 - Lösungswörter in `data/wortknacker/woerter.json` (Leicht 4, Normal 5, Schwer 6 Buchstaben, je 40).
 - `npm run build:knacker` prüft sie und schreibt `public/knacker.json`.
 - Färbung: erst grün (richtige Stelle), dann gelb nur so oft, wie der Buchstabe noch im Wort übrig ist.
-- Unbegrenzte Versuche: Gold bis 4, Silber bis 6, Bronze ab 7; Tipp (20 🪙) → höchstens Silber. Erstes Ergebnis zählt endgültig.
+- Unbegrenzte Versuche: Gold bis 4 (Leicht: bis 3), Silber bis 6, Bronze ab 7; Tipp (20 🪙) → höchstens Silber. Erstes Ergebnis zählt endgültig.
 
 ## Struktur
 - `public/js/logic/ladder.js`: reine Wortlogik (Zugprüfung, Graph mit Wildcard-Buckets, BFS, Tipp, Medaillen)
