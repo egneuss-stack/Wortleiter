@@ -207,21 +207,10 @@ export function createFourGroups(ctx) {
     }
     persist();
     if (first) updateCoins(GROUP_COINS);
+    // Kein Dialog: Die komplette Auflösung bleibt sichtbar, darunter Weiter-Knöpfe.
+    const m = game.mistakes ? `${game.mistakes} Fehlversuch${game.mistakes === 1 ? '' : 'e'}` : 'ohne Fehler';
+    setMessage(`🎉 Geschafft – ${m}${first ? ` · +${GROUP_COINS} 🪙` : ''}`, 'success');
     render();
-    const hasNext = game.level < count(game.stage);
-    openDialog(`
-      <h2>Alle Gruppen gefunden!</h2>
-      <div class="fg-done-icon">🎉</div>
-      <p class="center">${game.mistakes ? `${game.mistakes} Fehlversuch${game.mistakes === 1 ? '' : 'e'}` : 'Ohne einen einzigen Fehler!'}</p>
-      ${first ? `<p class="bonus"><span class="chip gold">+${GROUP_COINS} 🪙</span></p>` : ''}
-      <div class="row">
-        <button class="btn" value="list">Rätsel-Liste</button>
-        ${hasNext ? `<button class="btn primary" value="next">Rätsel ${game.level + 1} ›</button>` : ''}
-      </div>`,
-    (v) => {
-      if (v === 'list') ctx.show('levels', { stage: game.stage });
-      if (v === 'next') play(game.stage, game.level + 1);
-    });
   }
 
   function hint() {
