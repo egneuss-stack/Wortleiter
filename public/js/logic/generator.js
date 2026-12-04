@@ -24,17 +24,16 @@ export function hashString(str) {
 }
 
 /**
- * Schwierigkeitsstufen.
- * Bei 4 Buchstaben ist jeder Weg ab 5 Zügen zwangsläufig ein Umweg
- * (max. 4 Positionen unterscheiden sich). Daher zählt bei 4 Buchstaben erst
- * ein starker Umweg (≥ 7 Züge) als „schwer“.
+ * Schwierigkeitsstufen. `detour: true` = der Weg muss einen Umweg enthalten
+ * (mehr Züge als Positionen, an denen sich Start und Ziel unterscheiden).
+ * Bei 4 Buchstaben ist jeder Weg ab 5 Zügen zwangsläufig ein Umweg.
  */
 export const DIFFICULTIES = {
-  leicht: { label: 'Leicht', length: 4, ranges: [{ length: 4, min: 3, max: 4 }] },
-  mittel: { label: 'Mittel', length: 4, ranges: [{ length: 4, min: 5, max: 6 }] },
+  leicht: { label: 'Leicht', ranges: [{ length: 4, min: 3, max: 4 }] },
+  normal: { label: 'Normal', ranges: [{ length: 4, min: 4, max: 5, detour: true }] },
+  mittel: { label: 'Mittel', ranges: [{ length: 4, min: 5, max: 6 }] },
   schwer: {
     label: 'Schwer',
-    length: 5,
     ranges: [
       { length: 5, min: 5, max: 8 },
       { length: 4, min: 7, max: 10 },
@@ -42,17 +41,20 @@ export const DIFFICULTIES = {
   },
 };
 
-/** Stufe zu Wortlänge und optimaler Zugzahl, oder null. */
-export function classifyDifficulty(length, optimum) {
-  for (const [key, d] of Object.entries(DIFFICULTIES)) {
-    if (d.ranges.some((r) => r.length === length && optimum >= r.min && optimum <= r.max)) return key;
-  }
-  return null;
-}
-
 /** Hat der Weg einen Umweg (mehr Züge als unterschiedliche Positionen)? */
 export function hasDetour(start, goal, optimum) {
   return optimum > hammingDistance(start, goal);
+}
+
+function rangeMatches(r, start, goal, optimum) {
+  return start.length === r.length && optimum >= r.min && optimum <= r.max
+    && (!r.detour || hasDetour(start, goal, optimum));
+}
+
+/** Passt ein Rätsel zu einer Stufe? */
+export function matchesDifficulty(key, start, goal, optimum) {
+  const d = DIFFICULTIES[key];
+  return !!d && d.ranges.some((r) => rangeMatches(r, start, goal, optimum));
 }
 
 const pick = (arr, rng) => arr[Math.floor(rng() * arr.length)];
@@ -62,37 +64,42 @@ const pick = (arr, rng) => arr[Math.floor(rng() * arr.length)];
  * @param {object} o
  * @param {Record<number, import('./ladder.js').WordGraph>} o.graphs  Rätsel-Graph je Länge
  * @param {Record<number, string[]>} o.bases  Grundformen je Länge (Start/Ziel)
- * @param {string} o.difficulty  'leicht' | 'mittel' | 'schwer'
+ * @param {string} o.difficulty
  * @param {() => number} o.rng
+ * @param {Set<string>} [o.excludeWords]  diese Wörter nicht als Start/Ziel
+ * @param {Set<string>} [o.excludePairs]  diese Paare (pairKey) nicht
  * @returns {{start, goal, optimum, solution, difficulty, length} | null}
  */
-export function generatePuzzle({ graphs, bases, difficulty, rng, maxTries = 200 }) {
+export function generatePuzzle({ graphs, bases, difficulty, rng, maxTries = 200, excludeWords = new Set(), excludePairs = new Set() }) {
   const d = DIFFICULTIES[difficulty];
   if (!d) throw new Error(`Unbekannte Schwierigkeit: ${difficulty}`);
   for (let t = 0; t < maxTries; t++) {
     const range = pick(d.ranges, rng);
     const graph = graphs[range.length];
-    const base = bases[range.length];
+    const base = bases[range.length]?.filter((w) => !excludeWords.has(w));
     if (!graph || !base?.length) continue;
     const start = pick(base, rng);
     const dist = graph.distancesFrom(start);
     const goals = base.filter((w) => {
       const x = dist.get(w);
-      return x !== undefined && x >= range.min && x <= range.max;
+      return w !== start && x !== undefined && rangeMatches(range, start, w, x) && !excludePairs.has(pairKey(start, w));
     });
     if (!goals.length) continue;
     const goal = pick(goals, rng);
     const solution = graph.shortestPath(start, goal);
-    return {
-      start,
-      goal,
-      optimum: solution.length - 1,
-      solution,
-      difficulty,
-      length: range.length,
-    };
+    return { start, goal, optimum: solution.length - 1, solution, difficulty, length: range.length };
   }
   return null;
+}
+
+/** Richtungsunabhängiger Schlüssel eines Wortpaars. */
+export function pairKey(a, b) {
+  return a < b ? `${a}>${b}` : `${b}>${a}`;
+}
+
+/** Sortierschlüssel für „steigend schwer“: Optimum, dann Länge, dann Umweg-Größe. */
+export function difficultyScore(p) {
+  return p.o * 100 + p.s.length * 10 + (p.o - hammingDistance(p.s, p.g));
 }
 
 /** Index des Tagesrätsels für ein Datum "YYYY-MM-DD" in einem Pool der Größe n. */

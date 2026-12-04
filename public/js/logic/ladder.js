@@ -149,11 +149,27 @@ export function hint(current, goal, primaryGraph, fallbackGraph = null) {
   return { index: changedIndex(path[0], path[1]), path };
 }
 
-/** Sterne: optimal = 3, ein Zug mehr = 2, sonst 1. Mit Tipp höchstens 2. */
-export function stars(moves, optimum, hintsUsed = 0) {
-  if (moves <= optimum) return hintsUsed > 0 ? 2 : 3;
-  if (moves === optimum + 1) return 2;
-  return 1;
+/** Medaillen, von schlecht nach gut. points = Sterne-Punkte für die Stufen-Summe. */
+export const MEDALS = {
+  bronze: { label: 'Bronze', points: 1, rank: 1, icon: '🥉' },
+  silber: { label: 'Silber', points: 2, rank: 2, icon: '🥈' },
+  gold: { label: 'Gold', points: 3, rank: 3, icon: '🥇' },
+  platin: { label: 'Platin', points: 4, rank: 4, icon: '💠' },
+};
+
+/**
+ * Bewertung: weniger als Optimum = Platin, Optimum = Gold, +1 = Silber, sonst Bronze.
+ * Mit Tipp höchstens Silber.
+ */
+export function medal(moves, optimum, hintsUsed = 0) {
+  let m = moves < optimum ? 'platin' : moves === optimum ? 'gold' : moves === optimum + 1 ? 'silber' : 'bronze';
+  if (hintsUsed > 0 && MEDALS[m].rank > MEDALS.silber.rank) m = 'silber';
+  return m;
+}
+
+/** Ist Medaille a besser als b? (b darf fehlen) */
+export function betterMedal(a, b) {
+  return !b || MEDALS[a].rank > MEDALS[b].rank;
 }
 
 /** Großschreibung, die ß als ẞ erhält (String#toUpperCase macht daraus "SS"). */

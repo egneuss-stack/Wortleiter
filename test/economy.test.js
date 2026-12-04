@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WordGraph } from '../public/js/logic/ladder.js';
 import {
-  coinsForMove, strongHint, solveBonus, payForHint, shareText, summarize, HINT_COST,
+  coinsForMove, strongHint, solveBonus, payForHint, shareText, summarize, stagePoints, HINT_COST,
 } from '../public/js/logic/economy.js';
 import { parseWiktionary, cleanWikitext } from '../public/js/logic/meaning.js';
 
@@ -33,25 +33,30 @@ test('Tipp bezahlen: erst Vorrat, dann Münzen, sonst abgelehnt', () => {
 });
 
 test('Teilen-Text verrät keine Wörter', () => {
-  const t = shareText({ title: '2.12.2026', moves: 4, optimum: 4, stars: 3, ladder: ['kalt', 'halt', 'hall', 'hell', 'held'], goal: 'held', url: 'https://x' });
+  const t = shareText({ title: 'Wortleiter Leicht · Level 5', moves: 4, optimum: 4, medal: 'gold', ladder: ['kalt', 'halt', 'hall', 'hell', 'held'], goal: 'held', url: 'https://x' });
   assert.ok(!/kalt|held|KALT|HELD/.test(t));
-  assert.ok(t.includes('⭐⭐⭐ 4 Züge (optimal 4)'));
+  assert.ok(t.includes('🥇 Gold · 4 Züge (optimal 4)'));
   assert.ok(t.includes('🟩🟩🟩🟩'));
   assert.equal(t.split('\n').length, 2 + 5 + 1);
 });
 
 test('Statistik', () => {
   const s = summarize([
-    { difficulty: 'leicht', moves: 3, optimum: 3, stars: 3 },
-    { difficulty: 'leicht', moves: 5, optimum: 3, stars: 1 },
+    { difficulty: 'leicht', moves: 3, optimum: 3, medal: 'gold' },
+    { difficulty: 'leicht', moves: 5, optimum: 3, medal: 'bronze' },
     { difficulty: 'mittel', gaveUp: true },
+    { difficulty: 'mittel', moves: 5, optimum: 5, stars: 3 }, // alter Eintrag wird ignoriert
   ]);
-  assert.equal(s.played, 3);
   assert.equal(s.solved, 2);
   assert.equal(s.gaveUp, 1);
-  assert.deepEqual(s.stars, { 1: 1, 2: 0, 3: 1 });
+  assert.deepEqual(s.medals, { platin: 0, gold: 1, silber: 0, bronze: 1 });
   assert.equal(s.byDifficulty.leicht.overSum, 2);
   assert.equal(s.perfectRate, 0.5);
+});
+
+test('Stufen-Punkte: Platin 4, Gold 3, Silber 2, Bronze 1', () => {
+  assert.equal(stagePoints({ 1: { medal: 'platin' }, 2: { medal: 'gold' }, 3: { medal: 'silber' }, 4: { medal: 'bronze' } }), 10);
+  assert.equal(stagePoints(undefined), 0);
 });
 
 // Beispiel im Format des deutschen Wiktionary
@@ -107,8 +112,13 @@ test('Wikitext bereinigen', () => {
 });
 
 test('Bonus fürs Lösen', () => {
-  assert.equal(solveBonus(3).coins, 3);
-  assert.equal(solveBonus(2).coins, 0);
-  assert.equal(solveBonus(3, true).coins, 8);
-  assert.equal(solveBonus(1, true).coins, 5);
+  assert.equal(solveBonus('gold').coins, 3);
+  assert.equal(solveBonus('platin').coins, 3);
+  assert.equal(solveBonus('silber').coins, 0);
+  assert.equal(solveBonus('gold', { firstDaily: true }).coins, 8);
+  assert.equal(solveBonus('bronze', { firstDaily: true }).coins, 5);
+  // Wiederholen: Bonus nur, wenn man erstmals Gold/Platin erreicht
+  assert.equal(solveBonus('gold', { previous: 'silber' }).coins, 3);
+  assert.equal(solveBonus('gold', { previous: 'gold' }).coins, 0);
+  assert.equal(solveBonus('platin', { previous: 'gold' }).coins, 0);
 });

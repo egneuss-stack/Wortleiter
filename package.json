@@ -7,9 +7,9 @@
   "scripts": {
     "fetch-words": "bash scripts/fetch-words.sh",
     "build:words": "node scripts/build-wordlists.mjs",
-    "build:puzzles": "node scripts/generate-puzzles.mjs --sample 20",
+    "build:levels": "node scripts/generate-levels.mjs --sample 20",
     "build:sw": "node scripts/build-sw.mjs",
-    "build": "npm run build:words && npm run build:puzzles && npm run build:sw",
+    "build": "npm run build:words && npm run build:levels && npm run build:sw",
     "test": "node --test test/*.test.js",
     "serve": "python3 -m http.server 8080 -d public"
   }

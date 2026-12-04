@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Wortleiter</title>
-  <meta name="description" content="Ändere einen Buchstaben pro Zug – vom Startwort zum Zielwort.">
+  <title>Spielekiste</title>
+  <meta name="description" content="Spielekiste – Rätsel für zwischendurch. Mit Wortleiter: ändere einen Buchstaben pro Zug.">
   <meta name="theme-color" content="#1a1240" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#fff1e0" media="(prefers-color-scheme: light)">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,13 +16,28 @@
 </head>
 <body>
   <header class="topbar">
-    <button class="icon-btn" id="btn-home" aria-label="Zur Übersicht" hidden>‹</button>
-    <h1>Wortleiter</h1>
+    <button class="icon-btn" id="btn-back" aria-label="Zurück" hidden>‹</button>
+    <h1 id="app-title">Spielekiste</h1>
     <button class="coin-btn" id="btn-shop" aria-label="Münzen">🪙 <span id="coin-count">0</span></button>
     <button class="icon-btn" id="btn-help" aria-label="Spielregeln">?</button>
   </header>
 
-  <main id="view-home" class="view">
+  <main id="view-hub" class="view">
+    <p class="hub-intro">Wähle ein Spiel</p>
+    <button class="game-card wortleiter" id="btn-open-wortleiter">
+      <span class="game-icon">🪜</span>
+      <span class="game-text"><strong>Wortleiter</strong><span id="hub-wl-info">Ein Buchstabe pro Zug</span></span>
+      <span class="chev">›</span>
+    </button>
+    <div class="soon-grid">
+      <div class="game-card soon"><span class="game-icon">🧩</span><span class="game-text"><strong>Bald verfügbar</strong><span>Neues Rätsel</span></span></div>
+      <div class="game-card soon"><span class="game-icon">🔢</span><span class="game-text"><strong>Bald verfügbar</strong><span>Neues Rätsel</span></span></div>
+      <div class="game-card soon"><span class="game-icon">🎲</span><span class="game-text"><strong>Bald verfügbar</strong><span>Neues Rätsel</span></span></div>
+    </div>
+    <p class="footnote">Spielekiste · frei &amp; werbefrei</p>
+  </main>
+
+  <main id="view-wl" class="view" hidden>
     <section class="card daily">
       <div>
         <h2>Tagesrätsel</h2>
@@ -31,7 +46,7 @@
       <button class="btn primary" id="btn-daily">Spielen</button>
     </section>
 
-    <section class="levels" id="levels"></section>
+    <section class="levels" id="stages"></section>
 
     <section class="row-cards">
       <button class="card nav-card" id="btn-stats"><span>📊</span>Statistik</button>
@@ -45,7 +60,12 @@
         <button class="btn ghost" id="btn-report-clear">Leeren</button>
       </div>
     </section>
-    <p class="footnote">Wortdaten: igerman98 (GPL) · OpenSubtitles-Häufigkeiten (CC BY-SA 4.0)</p>
+    <p class="footnote">Wortdaten: igerman98 (GPL) · OpenSubtitles-Häufigkeiten (CC BY-SA 4.0) · Bedeutungen: Wiktionary (CC BY-SA)</p>
+  </main>
+
+  <main id="view-levels" class="view" hidden>
+    <section class="card stage-head" id="stage-head"></section>
+    <div class="level-grid" id="level-grid"></div>
   </main>
 
   <main id="view-game" class="view" hidden>

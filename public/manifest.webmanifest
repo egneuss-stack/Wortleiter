@@ -1,7 +1,7 @@
 {
-  "name": "Wortleiter",
-  "short_name": "Wortleiter",
-  "description": "Ändere einen Buchstaben pro Zug – vom Startwort zum Zielwort.",
+  "name": "Spielekiste",
+  "short_name": "Spielekiste",
+  "description": "Rätsel für zwischendurch – mit Wortleiter.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

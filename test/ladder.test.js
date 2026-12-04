@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   hammingDistance, changedIndex, validateMove, MoveError, wildcardKeys,
-  WordGraph, optimalMoves, hint, stars, upper,
+  WordGraph, optimalMoves, hint, medal, betterMedal, upper,
 } from '../public/js/logic/ladder.js';
 
 const ALLOWED = new Set(['haus', 'maus', 'laus', 'mais', 'mars', 'hast', 'fuß', 'muß', 'mus']);
@@ -85,13 +85,17 @@ test('Tipp zeigt die als nächstes zu ändernde Position', () => {
   assert.deepEqual(h.path, ['kalt', 'xalt', 'xxlt', 'xxxt', 'xxxx']);
 });
 
-test('Sterne', () => {
-  assert.equal(stars(4, 4), 3);
-  assert.equal(stars(5, 4), 2);
-  assert.equal(stars(6, 4), 1);
-  assert.equal(stars(12, 4), 1);
-  // Mit Tipp höchstens 2 Sterne
-  assert.equal(stars(4, 4, 1), 2);
-  assert.equal(stars(5, 4, 2), 2);
-  assert.equal(stars(6, 4, 1), 1);
+test('Medaillen', () => {
+  assert.equal(medal(3, 4), 'platin');
+  assert.equal(medal(4, 4), 'gold');
+  assert.equal(medal(5, 4), 'silber');
+  assert.equal(medal(6, 4), 'bronze');
+  assert.equal(medal(12, 4), 'bronze');
+  // Mit Tipp höchstens Silber
+  assert.equal(medal(3, 4, 1), 'silber');
+  assert.equal(medal(4, 4, 1), 'silber');
+  assert.equal(medal(6, 4, 1), 'bronze');
+  assert.equal(betterMedal('gold', 'silber'), true);
+  assert.equal(betterMedal('silber', 'gold'), false);
+  assert.equal(betterMedal('bronze', null), true);
 });

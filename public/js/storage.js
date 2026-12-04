@@ -21,16 +21,15 @@ function write(key, value) {
 }
 
 const EMPTY = {
-  solved: {}, // id → { moves, optimum, stars, at }
   daily: { lastSolved: null, streak: 0, bestStreak: 0 },
-  best: {}, // Stufe → { solved, threeStars, bestStars, avgOver }
-  next: {}, // Stufe → nächster Index im Vorrat
   game: null, // laufendes Spiel
   coins: 30, // Startguthaben (= START_COINS)
   tips: 0, // gekaufte Tipps im Vorrat
   themes: ['standard'],
   theme: 'standard',
-  history: [], // { id, difficulty, daily, moves, optimum, stars, gaveUp, hints, at }
+  history: [], // { id, difficulty, daily, moves, optimum, medal, gaveUp, hints, at }
+  levels: {}, // Stufe → Levelnummer → { medal, moves }
+  dailyResults: {}, // Datum → { medal, moves }
 };
 
 const HISTORY_MAX = 1000;
@@ -42,7 +41,10 @@ export function recordHistory(p, entry) {
 }
 
 export function loadProgress() {
-  return read(KEY, EMPTY);
+  const p = read(KEY, EMPTY);
+  // Laufendes Spiel aus dem alten System (ohne Level) verwerfen
+  if (p.game && p.game.puzzle?.v !== 2) p.game = null;
+  return p;
 }
 
 export function saveProgress(p) {
@@ -61,27 +63,34 @@ export function currentStreak(p, today) {
 }
 
 /**
- * Trägt ein gelöstes Rätsel ein. Gibt das aktualisierte Objekt zurück.
- * @param {object} r { id, difficulty, moves, optimum, stars, daily?: 'YYYY-MM-DD' }
+ * Trägt ein gelöstes Rätsel ein: Tages-Serie und bestes Level-Ergebnis.
+ * @param {object} r { stage?, level?, moves, medal, daily?: 'YYYY-MM-DD' }
+ * @returns {{previous: object|null}} bisher bestes Ergebnis dieses Levels
  */
 export function recordSolve(p, r) {
-  const prev = p.solved[r.id];
-  if (!prev || r.moves < prev.moves) {
-    p.solved[r.id] = { moves: r.moves, optimum: r.optimum, stars: r.stars, at: Date.now() };
+  let previous = null;
+  if (r.stage && r.level) {
+    const st = (p.levels[r.stage] ||= {});
+    previous = st[r.level] || null;
+    if (!previous || MEDAL_RANK[r.medal] > MEDAL_RANK[previous.medal]
+      || (r.medal === previous.medal && r.moves < previous.moves)) {
+      st[r.level] = { medal: r.medal, moves: r.moves };
+    }
   }
-  const b = (p.best[r.difficulty] ||= { solved: 0, threeStars: 0, bestStars: 0, overSum: 0 });
-  b.solved += 1;
-  if (r.stars === 3) b.threeStars += 1;
-  b.bestStars = Math.max(b.bestStars, r.stars);
-  b.overSum += r.moves - r.optimum;
   if (r.daily && p.daily.lastSolved !== r.daily) {
     const diff = p.daily.lastSolved ? dayDiff(p.daily.lastSolved, r.daily) : null;
     p.daily.streak = diff === 1 ? p.daily.streak + 1 : 1;
     p.daily.lastSolved = r.daily;
     p.daily.bestStreak = Math.max(p.daily.bestStreak, p.daily.streak);
   }
-  return p;
+  if (r.daily) {
+    const prev = p.dailyResults[r.daily];
+    if (!prev || MEDAL_RANK[r.medal] > MEDAL_RANK[prev.medal]) p.dailyResults[r.daily] = { medal: r.medal, moves: r.moves };
+  }
+  return { previous };
 }
+
+const MEDAL_RANK = { bronze: 1, silber: 2, gold: 3, platin: 4 };
 
 export function loadReports() {
   return read(REPORT_KEY, { items: [] }).items;
