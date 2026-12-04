@@ -8,6 +8,7 @@ import {
 import { lookupMeaning, wiktionaryUrl } from './logic/meaning.js';
 import { createWortquiz } from './wortquiz.js';
 import { createWortknacker } from './wortknacker.js';
+import { openTutorial, TUTORIALS } from './tutorial.js';
 
 const $ = (id) => document.getElementById(id);
 const LENGTHS = [4, 5];
@@ -65,15 +66,15 @@ function show(view, opts = {}) {
   $('btn-back').hidden = view === 'hub';
   $('app-title').textContent = view === 'hub' ? 'Spielekiste' : GAME_TITLE[currentGame];
   if (view === 'hub') renderHub();
-  if (view === 'wl') renderWortleiter();
+  if (view === 'wl') { renderWortleiter(); firstVisit('wl'); }
   if (view === 'levels') {
     if (currentGame === 'wq') wq.renderLevels(currentStage);
     else if (currentGame === 'wk') wk.renderLevels(currentStage);
     else renderLevels();
   }
   if (view === 'stats') renderStats();
-  if (view === 'wq') wq.renderOverview();
-  if (view === 'wk') wk.renderOverview();
+  if (view === 'wq') { wq.renderOverview(); firstVisit('wq'); }
+  if (view === 'wk') { wk.renderOverview(); firstVisit('wk'); }
   window.scrollTo(0, 0);
 }
 
@@ -633,29 +634,18 @@ function exportReports() {
 }
 
 function helpDialog() {
-  if (currentGame === 'wq' && currentView !== 'hub') return wq.help();
-  if (currentGame === 'wk' && currentView !== 'hub') return wk.help();
-  if (currentView === 'hub') {
-    openDialog(`
-      <h2>Spielekiste</h2>
-      <p>Hier sammeln sich kleine Rätsel für zwischendurch: <strong>Wortleiter</strong>, <strong>Wortquiz</strong> und <strong>Wortknacker</strong> – weitere Spiele folgen.</p>
-      <p class="muted">Deine 🪙 Münzen gelten für alle Spiele. Alles wird nur auf deinem Gerät gespeichert.</p>
-      <div class="row"><button class="btn primary" value="ok">Los</button></div>`);
-    return;
-  }
-  openDialog(`
-    <h2>So geht's</h2>
-    <ol class="rules">
-      <li>Verwandle das Startwort in das Zielwort.</li>
-      <li>Pro Zug änderst du <strong>genau einen</strong> Buchstaben – nichts hinzufügen, entfernen oder umstellen.</li>
-      <li>Jedes Zwischenwort muss ein deutsches Wort sein (alle Formen, z. B. HUNDE, GING).</li>
-      <li>Tippe auf einen Buchstaben, dann auf der Tastatur den neuen. Ä, Ö, Ü und ß sind eigene Buchstaben.</li>
-      <li><span class="tile tiny match">A</span> = passt schon zum Ziel, <span class="tile tiny changed">A</span> = in diesem Zug geändert.</li>
-      <li>Bewertung: ${medalStar('platin')} Platin = weniger Züge als das Optimum, ${medalStar('gold')} Gold = Optimum, ${medalStar('silber')} Silber = 1 Zug mehr, ${medalStar('bronze')} Bronze = sonst. Mit Tipp höchstens Silber.</li>
-      <li>Punkte pro Level: Platin 4, Gold 3, Silber 2, Bronze 1. Jede Stufe hat 100 Level – mit Platin schaffst du mehr als 300 ⭐.</li>
-      <li>🪙 Tippe oben auf die Münzen, um zu sehen, wofür es welche gibt. Ein Tipp kostet ${HINT_COST} 🪙.</li>
-    </ol>
-    <div class="row"><button class="btn primary" value="ok">Los</button></div>`);
+  if (currentView === 'hub') return openTutorial({ openDialog, $ }, TUTORIALS.hub(), { title: 'Spielekiste' });
+  const stage = currentGame === 'wk' ? (wk.game?.stage && currentView === 'wkgame' ? wk.game.stage : currentView === 'levels' ? currentStage : null) : null;
+  openTutorial({ openDialog, $ }, TUTORIALS[currentGame](stage), { title: GAME_TITLE[currentGame] });
+}
+
+/** Beim ersten Öffnen eines Spiels die Anleitung zeigen. */
+function firstVisit(gameKey) {
+  progress.seenTut ||= {};
+  if (progress.seenTut[gameKey]) return;
+  progress.seenTut[gameKey] = true;
+  store.saveProgress(progress);
+  openTutorial({ openDialog, $ }, TUTORIALS[gameKey](), { title: GAME_TITLE[gameKey] });
 }
 
 // ---------- Tastatur ----------

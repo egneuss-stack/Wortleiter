@@ -385,19 +385,6 @@ export function createWortquiz(ctx) {
     render();
   }
 
-  function help() {
-    openDialog(`
-      <h2>Wortquiz</h2>
-      <ol class="rules">
-        <li>Oben steht das Startwort, über der Tastatur ein Hinweis.</li>
-        <li>Die Lösung ist ein neues Wort, das sich vom vorherigen in <strong>genau einem</strong> Buchstaben unterscheidet.</li>
-        <li>Tippe auf den Buchstaben, der sich ändern soll, dann auf den neuen Buchstaben. Raten ist unbegrenzt.</li>
-        <li>Auf <strong>Einfach</strong> ist die Stelle markiert. Sonst kannst du sie für ${QUIZ_HINT_POSITION} 🪙 kaufen, das ganze Wort für ${wordHintCost(false)} 🪙 (nach gekaufter Stelle nur noch ${wordHintCost(true)} 🪙).</li>
-        <li>+1 🪙 pro gelöstem Wort, +${QUIZ_BONUS_CLEAN} 🪙 für ein Rätsel ohne Tipp – jeweils beim ersten Lösen.</li>
-        <li>Jedes gelöste Rätsel gibt einen goldenen Stern.</li>
-      </ol>
-      <div class="row"><button class="btn primary" value="ok">Los</button></div>`);
-  }
 
   function escapeHTML(t) {
     return t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -423,7 +410,7 @@ export function createWortquiz(ctx) {
   }
 
   return {
-    load, wire, hubInfo, renderOverview, renderLevels, play, resume, keydown, help,
+    load, wire, hubInfo, renderOverview, renderLevels, play, resume, keydown,
     get game() { return game; },
   };
 }

@@ -1,5 +1,5 @@
 // Wird von scripts/build-sw.mjs erzeugt – nicht direkt bearbeiten.
-const VERSION = '8007d6540311';
+const VERSION = '544cb63925b6';
 const ASSETS = [
   "./",
   "./css/style.css",
@@ -16,6 +16,7 @@ const ASSETS = [
   "./js/logic/meaning.js",
   "./js/logic/quiz.js",
   "./js/storage.js",
+  "./js/tutorial.js",
   "./js/wortknacker.js",
   "./js/wortquiz.js",
   "./knacker.json",

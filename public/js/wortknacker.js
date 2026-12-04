@@ -338,20 +338,6 @@ export function createWortknacker(ctx) {
     if (/^[a-zäöüß]$/i.test(e.key)) type(e.key.toLowerCase());
   }
 
-  function help() {
-    openDialog(`
-      <h2>Wortknacker</h2>
-      <ol class="rules">
-        <li>Errate das gesuchte Wort. Die Kästchen zeigen, wie viele Buchstaben es hat.</li>
-        <li>Nach jedem Versuch: <span class="tile tiny wk-green">A</span> richtig an dieser Stelle, <span class="tile tiny wk-yellow">A</span> kommt vor, aber woanders, <span class="tile tiny wk-grey">A</span> kommt nicht (mehr) vor.</li>
-        <li>Ein Buchstabe wird nur so oft markiert, wie er im Wort vorkommt.</li>
-        <li>Grüne Buchstaben bleiben in der nächsten Reihe stehen – du füllst nur die Lücken.</li>
-        <li>Unbegrenzt viele Versuche: ${medalStar('gold')} Gold bis ${game ? goldMax(game.stage) : 4} Versuche${!game || game.stage !== 'leicht' ? ' (Leicht: bis 3)' : ''}, ${medalStar('silber')} Silber bis ${SILVER_MAX}, ${medalStar('bronze')} Bronze ab ${SILVER_MAX + 1}. Nur gültige Wörter zählen.</li>
-        <li>💡 Für ${KNACKER_HINT_COST} 🪙 deckst du einen Buchstaben auf – dann höchstens Silber.</li>
-        <li>Das erste Ergebnis zählt: Gold +${KNACKER_COINS.gold} 🪙, Silber +${KNACKER_COINS.silber} 🪙, Bronze +${KNACKER_COINS.bronze} 🪙.</li>
-      </ol>
-      <div class="row"><button class="btn primary" value="ok">Los</button></div>`);
-  }
 
   function wire() {
     const kb = $('wk-keyboard');
@@ -371,7 +357,7 @@ export function createWortknacker(ctx) {
   }
 
   return {
-    load, wire, hubInfo, renderOverview, renderLevels, play, resume, keydown, help,
+    load, wire, hubInfo, renderOverview, renderLevels, play, resume, keydown,
     get game() { return game; },
   };
 }

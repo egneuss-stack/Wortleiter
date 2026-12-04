@@ -27,6 +27,7 @@ Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Spiele: Wortleiter, W
 - `public/js/app.js`: UI (Spielekiste, Wortleiter)
 - `public/js/wortquiz.js` + `logic/quiz.js`: Wortquiz
 - `public/js/wortknacker.js` + `logic/knacker.js`: Wortknacker
+- `public/js/tutorial.js`: Anleitungen zum Durchblättern (?-Knopf, beim ersten Öffnen eines Spiels automatisch)
 - `public/js/logic/economy.js`: Münzen, Bonus, Teilen-Text, Statistik
 - `scripts/`: Build der Wortlisten, Level (`generate-levels.mjs`) und des Service Workers
 - `data/manual/`: Korrekturlisten (whitelist, blacklist, puzzle-blacklist)

@@ -379,3 +379,56 @@ button.card.level { width: 100%; text-align: left; font: inherit; color: var(--t
 .wk-mini i.wk-yellow { background: var(--wk-yellow); }
 .wk-mini i.wk-grey { background: var(--wk-grey); }
 .tile.tiny.wk-green, .tile.tiny.wk-yellow, .tile.tiny.wk-grey { display: inline-grid; }
+
+/* ---------- Anleitung zum Durchblättern ---------- */
+.tut { display: flex; flex-direction: column; gap: 12px; min-height: min(560px, 78vh); overflow: hidden; }
+.tut-top { display: flex; justify-content: space-between; align-items: center; min-height: 28px; }
+.tut-game { font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.tut-skip { border: 0; background: none; color: var(--muted); font: inherit; font-size: .85rem; cursor: pointer; padding: 4px; }
+.tut-page { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+.tut-page.in-right { animation: tut-in-right .28s ease-out; }
+.tut-page.in-left { animation: tut-in-left .28s ease-out; }
+@keyframes tut-in-right { from { opacity: 0; transform: translateX(40px); } }
+@keyframes tut-in-left { from { opacity: 0; transform: translateX(-40px); } }
+.tut-icon { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font-size: 2.2rem; background: var(--violet-grad); box-shadow: 0 8px 22px rgb(123 92 255 / .35); }
+.tut-page h2 { margin: 2px 0 0; font-size: 1.35rem; }
+.tut-visual { width: 100%; padding: 14px 8px; border-radius: 16px; background: var(--surface-2); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.tut-text { display: flex; flex-direction: column; gap: 8px; line-height: 1.45; }
+.tut-text p { margin: 0; }
+.tut-dots { display: flex; justify-content: center; gap: 7px; }
+.tut-dot { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 5px; background: var(--border); cursor: pointer; transition: width .2s, background .2s; }
+.tut-dot.on { width: 26px; background: var(--violet); }
+.tut-nav .btn { flex: 1; }
+.tut-nav .btn:disabled { opacity: .35; }
+
+.demo-row { --tile: 42px; display: flex; gap: 5px; align-items: center; justify-content: center; }
+.demo-row .tile { font-size: 1.15rem; }
+.demo-legend .demo-row, .tut-text .demo-row { --tile: 30px; display: inline-flex; }
+.demo-legend .demo-row .tile { font-size: .85rem; border-radius: 8px; }
+.demo-label { font-size: .7rem; font-weight: 800; color: var(--muted); width: 3em; text-align: right; margin-right: 4px; }
+.demo-tile.pop { animation: demo-pop .6s ease-out .35s both; }
+@keyframes demo-pop { 0% { transform: scale(.6) rotateX(90deg); } 60% { transform: scale(1.12); } 100% { transform: none; } }
+.demo-tile.blank { background: transparent; border-style: dashed; box-shadow: none; }
+.demo-arrow { color: var(--muted); font-weight: 800; line-height: 1; }
+.demo-clue { padding: 6px 12px; border-radius: 10px; background: linear-gradient(135deg, rgb(18 179 168 / .2), rgb(47 128 237 / .2)); font-weight: 700; font-size: .9rem; }
+.demo-keys { display: flex; gap: 5px; }
+.demo-keys span { width: 32px; height: 38px; border-radius: 8px; display: grid; place-items: center; background: var(--surface); font-weight: 800; box-shadow: 0 2px 0 var(--border); }
+.demo-keys span.hl { background: var(--violet-grad); color: #fff; animation: demo-pop .6s ease-out .2s both; }
+.demo-legend { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; text-align: left; }
+.demo-legend > div { display: flex; align-items: center; gap: 10px; }
+.demo-medals { display: flex; gap: 14px; justify-content: center; }
+.demo-medals.col { flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; }
+.demo-medal { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: .9rem; }
+.demo-medals:not(.col) .demo-medal { flex-direction: column; gap: 2px; }
+.demo-medal .medal-star { font-size: 1.6rem; }
+.demo-medals:not(.col) .demo-medal .medal-star { font-size: 2.4rem; }
+.demo-coin { font-size: 2.4rem; }
+.demo-coin b { font-size: 1.6rem; }
+.demo-games { display: flex; gap: 10px; justify-content: center; }
+.demo-games span { display: flex; flex-direction: column; align-items: center; font-size: 2rem; gap: 2px; }
+.demo-games b { font-size: .75rem; }
+.demo-ok { margin: 0; color: var(--match); font-weight: 700; }
+.demo-bad { margin: 0; color: var(--error); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .tut-page, .demo-tile.pop, .demo-keys span.hl { animation: none; } }
+dialog:focus, dialog:focus-visible { outline: none; }
+.demo-tile.blank { border-color: var(--muted); opacity: .6; }
