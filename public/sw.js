@@ -1,5 +1,5 @@
 // Wird von scripts/build-sw.mjs erzeugt – nicht direkt bearbeiten.
-const VERSION = 'b8a1a7821075';
+const VERSION = '1a7258089815';
 const ASSETS = [
   "./",
   "./css/style.css",
@@ -18,12 +18,14 @@ const ASSETS = [
   "./js/logic/ladder.js",
   "./js/logic/meaning.js",
   "./js/logic/quiz.js",
+  "./js/logic/salat.js",
   "./js/logic/schaetz.js",
   "./js/schaetzma.js",
   "./js/storage.js",
   "./js/tutorial.js",
   "./js/wortknacker.js",
   "./js/wortquiz.js",
+  "./js/wortsalat.js",
   "./knacker.json",
   "./levels.json",
   "./manifest.webmanifest",
@@ -35,7 +37,8 @@ const ASSETS = [
   "./words/base-4.json",
   "./words/base-5.json",
   "./words/puzzle-4.json",
-  "./words/puzzle-5.json"
+  "./words/puzzle-5.json",
+  "./wortsalat.json"
 ];
 const CACHE = `wortleiter-${VERSION}`;
 

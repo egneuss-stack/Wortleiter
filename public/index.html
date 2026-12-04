@@ -49,6 +49,11 @@
       <span class="game-text"><strong>4 Groups</strong><span id="hub-fg-info">Finde die vier Vierergruppen</span></span>
       <span class="chev">›</span>
     </button>
+    <button class="game-card wortsalat" id="btn-open-wortsalat">
+      <span class="game-icon">🥗</span>
+      <span class="game-text"><strong>Wortsalat</strong><span id="hub-ws-info">Wörter im Buchstabensalat</span></span>
+      <span class="chev">›</span>
+    </button>
     <p class="footnote">Spielekiste · frei &amp; werbefrei</p>
   </main>
 
@@ -205,6 +210,43 @@
     <div class="row" id="fg-after" hidden>
       <button class="btn" id="fg-list">Rätsel-Liste</button>
       <button class="btn primary" id="fg-next">Nächstes Rätsel ›</button>
+    </div>
+  </main>
+
+  <main id="view-ws" class="view" hidden>
+    <section class="card wq-intro">
+      <h2>🥗 Wortsalat</h2>
+      <p class="muted">Wische über benachbarte Buchstaben und finde die versteckten Wörter. Jeder Buchstabe gehört zu genau einem Wort.</p>
+    </section>
+    <section class="levels" id="ws-stages"></section>
+    <p class="footnote">Wortdaten: igerman98 (GPL) · OpenSubtitles-Häufigkeiten (CC BY-SA 4.0)</p>
+  </main>
+
+  <main id="view-wsgame" class="view" hidden>
+    <div class="goal-bar">
+      <span class="tag" id="ws-label"></span>
+      <span class="muted" id="ws-counter"></span>
+    </div>
+    <div class="ws-slots" id="ws-slots"></div>
+    <div class="ws-current empty" id="ws-current" aria-live="polite"></div>
+    <div class="ws-wrap">
+      <div class="ws-board" id="ws-board" aria-label="Buchstabenfeld">
+        <svg class="ws-line" id="ws-line" aria-hidden="true"></svg>
+      </div>
+    </div>
+    <div class="message" id="ws-message" role="status" aria-live="polite"></div>
+    <div class="ws-controls" id="ws-controls">
+      <div class="actions">
+        <button class="btn small" id="ws-clear">✕ Leeren</button>
+        <button class="btn small" id="ws-ok">✓ Prüfen</button>
+        <button class="btn small" id="ws-hint-first">💡 Anfang</button>
+        <button class="btn small" id="ws-hint-word">🔍 Wort</button>
+      </div>
+      <p class="ws-bonus" id="ws-bonus" hidden></p>
+    </div>
+    <div class="row" id="ws-after" hidden>
+      <button class="btn" id="ws-list">Level-Liste</button>
+      <button class="btn primary" id="ws-next">Nächstes Level ›</button>
     </div>
   </main>
 

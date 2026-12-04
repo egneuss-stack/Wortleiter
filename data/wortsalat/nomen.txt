@@ -1,0 +1,52 @@
+# Gesuchte Wörter für Wortsalat: geläufige, konkrete Nomen in Grundform (eins pro Zeile oder mit Leerzeichen getrennt).
+# 3
+hut zug tee eis bus ast ohr arm bad bär ball bett boot brot dach dorf ente esel fass fee film fisch
+# (Längen werden automatisch einsortiert)
+hai hof hund huhn igel insel jacke kamm katze kerze kiste kleid knie koch kohl korb kran kuh kuchen
+lamm land laub licht löwe luft maus meer mehl milch mond moos mütze nase nest netz nudel obst ofen ohr
+oma opa park pilz pony post puppe rabe rad raum regen reh rind ring rock rose rost saft salz sand schaf
+schal schiff schuh see seife sofa sonne spiel stall stern stift stock stuhl sturm suppe tal tank tasse
+teich teig tier tisch tor turm uhr vase vogel wal wald wand watt weg wein welle wolf wolke wurm wurst
+zahn zaun zebra zelt ziege zoo zwerg
+apfel abend ampel anker axt bach bahn bank baum beet berg biene birne blatt blitz blume bohne brief
+brille brücke burg butter dampf decke deich dose drache dusche eimer erbse eule farbe feder feld felsen
+fenster feuer flöte fluss frosch gabel garten gast geld gras gurke hafen hahn hamster hammer hase haus
+heft helm hemd herz hexe himmel hirsch honig hose hotel hügel insel kaffee kahn kakao kamel kanne karte
+käse keks keller kino kirche kirsche kissen koffer kopf krone kugel küche küken lampe leiter löffel
+maler markt mauer messer möbel motor musik mühle nebel note nuss ozean paket papier perle pfeil pferd
+pflanze pinsel pirat platz quelle radio rakete regal reise riese ritter roller rucksack säge sattel
+schere schloss schnee schrank schule schwan sessel socke spinne stadt strand straße stroh tafel tanne
+tante teller tiger tomate torte traum treppe trommel tulpe tunnel turm vulkan waage wagen wiese winter
+wolle würfel zange zimmer zirkus zucker zwiebel
+affe adler anzug ärmel auge auto bagger ballon banane besen beutel blüte bogen bohrer boden bratwurst
+brunnen bürste daumen degen dichter eiche eidechse elefant engel erdbeere fahrrad falke fahne flasche
+fleisch flügel forelle frühling gabel gans garage gemüse geschenk giraffe gitarre glocke gorilla gurt
+hering hütte jäger kaktus kalender kapitän karotte kartoffel kasper katalog kater keule kittel klavier
+knochen knopf kobold koralle korken kröte krokodil kutsche lehrer leopard lineal löwenzahn mantel
+marmelade matratze melone mixer möwe muschel nadel nashorn orgel paddel palme panther papagei pfanne
+pfeffer pflaster pinguin pirat pokal pudding pullover quark radiergummi rasen rätsel rentier rettich
+sahne salat schachtel schaukel schildkröte schinken schlange schlitten schmetterling schnabel schnecke
+schokolade schornstein schraube schublade schwamm segel senf sieb sonnenschirm spaten spatz spiegel
+stiefel storch strumpf tablett taube teppich toaster trecker trompete tüte vorhang waffel wecker
+weizen wippe zauberer ziegel zitrone zylinder
+abenteuer apotheke bäckerei bahnhof baustelle bibliothek bleistift briefkasten dinosaurier drachen
+fernseher feuerwehr flughafen flugzeug fußball gewitter handschuh hängematte heizung honigbiene
+hubschrauber kamin kinderwagen kleiderschrank klingel kompass kopfkissen krankenhaus kühlschrank
+laterne lastwagen leuchtturm luftballon marienkäfer maulwurf mikrofon nachtisch notizbuch obstkorb
+pfannkuchen polizist postbote regenbogen regenschirm reisepass rennauto saftladen schatzkiste
+schneemann schwimmbad seestern segelboot spielplatz staubsauger steckdose sternchen taschenlampe
+teekanne telefon tischler traktor trampolin wasserhahn wecker weihnachten wohnwagen zahnbürste
+zauberstab zeitung
+rakete kanone kanu kajak lupe magnet balkon becher dackel drachen fächer filzstift fliege gabel
+geige hantel hocker joghurt kanal kerze kiwi koala laden lama lachs lupe mango mantel marder meise
+mixer nelke otter panda pirat pizza qualle rabe robbe roboter rosine sardine schal sirup sofa tacker
+tiger toast traube uhu veilchen wachs wanne waschbär wolke yacht ziegel
+abendrot aprikose baumhaus bergwerk erdkugel flamingo fernglas handtuch hausboot kastanie kochtopf laufband
+lavendel pfirsich pinnwand pinzette rasierer sandburg schulbus schulhof tastatur teelicht tierpark trichter
+weinberg zahnarzt zwilling leinwand hörnchen aquarium anhänger brötchen maschine gewitter kalender matratze
+armband dampfer kommode magazin matrose fischer förster gärtner schüler diamant gardine kapelle klammer sandale
+schürze skelett stempel uniform vitrine zahnrad kreisel kühlbox leuchte osterei quadrat seehund stachel uhrwerk
+avocado lakritz spargel kompott keramik katalog
+deckel kamera knödel pfütze puzzle sichel kürbis ananas spinat kakadu eisbär skizze insekt auster delfin gepäck
+gewürz bäcker doktor sänger kobold becken büchse anorak brezel gitter klippe kutter muskel palast schatz stange
+tasche wiesel wimper zettel

@@ -30,9 +30,9 @@ const MANUAL = join(ROOT, 'data/manual');
 const OUT = join(ROOT, 'public/words');
 
 export const MIN_LEN = 3;
-export const MAX_LEN = 6;
+export const MAX_LEN = 8;
 // Mindesthäufigkeit (Vorkommen in OpenSubtitles) für die Rätsel-Liste, je Länge.
-const PUZZLE_MIN_COUNT = { 3: 1000, 4: 300, 5: 200, 6: 200 };
+const PUZZLE_MIN_COUNT = { 3: 1000, 4: 300, 5: 200, 6: 200, 7: 150, 8: 100 };
 
 const VALID = /^[a-zäöüß]+$/;
 const BARE_FORBIDDEN_FLAGS = new Set(['h', 'o', 'd']); // NEEDAFFIX, ONLYINCOMPOUND, FORBIDDEN
@@ -151,7 +151,7 @@ function main() {
 
   console.log('Einträge:', Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length])));
   console.log('Längen:', meta.lengths);
-  console.log('Als Eigenname ausgeschlossen (3–6 Bst.):', properOnly.length);
+  console.log('Als Eigenname ausgeschlossen (3–8 Bst.):', properOnly.length);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main();

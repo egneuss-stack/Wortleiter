@@ -9,12 +9,13 @@
     "build:words": "node scripts/build-wordlists.mjs",
     "build:levels": "node scripts/generate-levels.mjs --sample 20",
     "build:sw": "node scripts/build-sw.mjs",
-    "build": "npm run build:words && npm run build:levels && npm run build:quiz && npm run build:knacker && npm run build:schaetz && npm run build:groups && npm run build:sw",
+    "build": "npm run build:words && npm run build:levels && npm run build:quiz && npm run build:knacker && npm run build:schaetz && npm run build:groups && npm run build:salat && npm run build:sw",
     "test": "node --test test/*.test.js",
     "serve": "python3 -m http.server 8080 -d public",
     "build:quiz": "node scripts/build-quiz.mjs",
     "build:knacker": "node scripts/build-knacker.mjs",
     "build:schaetz": "node scripts/build-schaetz.mjs",
-    "build:groups": "node scripts/build-groups.mjs"
+    "build:groups": "node scripts/build-groups.mjs",
+    "build:salat": "node scripts/build-salat.mjs"
   }
 }

@@ -4,6 +4,7 @@ import { QUIZ_HINT_POSITION, QUIZ_HINT_WORD, QUIZ_BONUS_CLEAN } from './logic/qu
 import { KNACKER_HINT_COST, KNACKER_COINS, KNACKER_STAGES, SILVER_MAX } from './logic/knacker.js';
 import { SCHAETZ_COINS, SCHAETZ_HINT_COST } from './logic/schaetz.js';
 import { GROUP_COINS, GROUP_HINT_COST } from './logic/groups.js';
+import { SALAT_HINT_FIRST, SALAT_HINT_WORD, SALAT_BONUS_GOLD, SALAT_BONUS_MAX } from './logic/salat.js';
 
 const UP = (ch) => (ch === 'ß' ? 'ẞ' : ch.toUpperCase());
 
@@ -28,6 +29,8 @@ function demoCards(words, marks) {
   return `<div class="demo-cards">${words.map((w, i) => `<span class="fg-card${marks[i] === 's' ? ' selected' : ''}">${w}</span>`).join('')}</div>`;
 }
 
+const hexes = (letters, marks = '') => `<div class="demo-hexes">${[...letters].map((ch, i) => `<span class="${{ s: 'sel', f: 'found', h: 'hint' }[marks[i]] || ''}">${ch}</span>`).join('')}</div>`;
+
 const clue = (t) => `<div class="demo-clue">${t}</div>`;
 const arrow = '<div class="demo-arrow">↓</div>';
 const medal = (m, t) => `<div class="demo-medal"><span class="medal-star medal-${m}">★</span><span>${t}</span></div>`;
@@ -35,7 +38,7 @@ const medal = (m, t) => `<div class="demo-medal"><span class="medal-star medal-$
 export const TUTORIALS = {
   hub: () => [
     { icon: '🎲', title: 'Willkommen in der Spielekiste', html: '<p>Kleine Rätsel für zwischendurch – offline, werbefrei und kostenlos.</p>',
-      visual: '<div class="demo-games"><span>🪜<b>Wortleiter</b></span><span>🧩<b>Wortquiz</b></span><span>🔐<b>Wortknacker</b></span><span>🤔<b>Schätz-ma</b></span><span>🗂️<b>4 Groups</b></span></div>' },
+      visual: '<div class="demo-games"><span>🪜<b>Wortleiter</b></span><span>🧩<b>Wortquiz</b></span><span>🔐<b>Wortknacker</b></span><span>🤔<b>Schätz-ma</b></span><span>🗂️<b>4 Groups</b></span><span>🥗<b>Wortsalat</b></span></div>' },
     { icon: '🪙', title: 'Münzen für alle Spiele', html: '<p>Beim Lösen sammelst du Münzen. Sie gelten in <strong>jedem</strong> Spiel – zum Beispiel für Tipps, wenn du festhängst.</p><p class="muted small">Tippe oben auf die Münzen, um zu sehen, wofür es welche gibt.</p>',
       visual: '<div class="demo-coin">🪙 <b>+5</b></div>' },
     { icon: '⭐', title: 'Sterne sammeln', html: '<p>Jedes Spiel hat Stufen mit vielen Rätseln. Für gelöste Rätsel gibt es Sterne oder Häkchen – je besser, desto mehr.</p>',
@@ -126,8 +129,20 @@ export const TUTORIALS = {
     { icon: '🪙', title: 'Münzen und Tipps', html: `<p>Jedes gelöste Rätsel bringt <strong>${GROUP_COINS} 🪙</strong> – egal wie viele Versuche du brauchst.</p><p>Für ${GROUP_HINT_COST} 🪙 verrät ein Tipp den Namen einer offenen Gruppe. Wer aufgibt, sieht die Lösung, bekommt aber keine Münzen.</p>`,
       visual: '<div class="demo-coin">🪙 <b>+' + GROUP_COINS + '</b></div>' },
   ],
-};
-/**
+  ws: () => [
+    { icon: '🥗', title: 'Wortsalat', html: '<p>Im Wabenfeld stecken mehrere Wörter. <strong>Jeder Buchstabe gehört zu genau einem Wort</strong> – am Ende ist alles aufgeteilt.</p><p class="muted small">Oben siehst du, wie viele Wörter gesucht werden.</p>',
+      visual: hexes('HUNDBAUM') },
+    { icon: '👉', title: 'Wischen', html: '<p>Wische mit dem Finger von Buchstabe zu Buchstabe – immer nur zu <strong>direkten Nachbarn</strong>. Beim Loslassen wird das Wort geprüft.</p><p class="muted small">Zurückwischen nimmt den letzten Buchstaben wieder weg.</p>',
+      visual: hexes('HUND', 'ssss') + '<p class="demo-ok">HUND</p>' },
+    { icon: '👆', title: 'Oder tippen', html: '<p>Lieber tippen? Tippe die Buchstaben nacheinander an und drücke <strong>✓ Prüfen</strong>. ✕ Leeren fängt neu an.</p>', visual: hexes('BAUM', 'ss') },
+    { icon: '🎨', title: 'Gefunden!', html: '<p>Gefundene Wörter werden farbig und sind danach gesperrt. Was übrig bleibt, gehört zu den restlichen Wörtern.</p>',
+      visual: hexes('HUNDBAUM', 'ffff') },
+    { icon: '⭐', title: 'Bonuswörter', html: `<p>Findest du ein anderes echtes Wort, ist das ein <strong>Bonuswort</strong>: +1 🪙 (bis ${SALAT_BONUS_MAX} pro Level). Die Buchstaben bleiben dabei frei.</p>`, visual: '<p class="demo-ok">⭐ Bonuswort BAU +1 🪙</p>' },
+    { icon: '💡', title: 'Tipps', html: `<p>💡 <strong>Anfang</strong> für ${SALAT_HINT_FIRST} 🪙: Der erste Buchstabe eines Wortes leuchtet auf.</p><p>🔍 <strong>Wort</strong> für ${SALAT_HINT_WORD} 🪙: Ein ganzes Wort wird aufgedeckt.</p>`, visual: hexes('BAUM', 'h') },
+    { icon: '🏅', title: 'Medaillen und Münzen', html: `<p>+1 🪙 für jedes selbst gefundene Wort, +${SALAT_BONUS_GOLD} 🪙 extra für Gold – beim ersten Lösen.</p>`,
+      visual: `<div class="demo-medals col">${medal('gold', 'Gold – ohne Tipp')}${medal('silber', 'Silber – mit 1 Tipp')}${medal('bronze', 'Bronze – mit mehr Tipps')}</div>` },
+  ],
+};/**
  * Öffnet eine Anleitung zum Durchblättern im gemeinsamen Dialog.
  * @param {{openDialog: Function, $: Function}} ctx
  */

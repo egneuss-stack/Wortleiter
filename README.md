@@ -1,6 +1,6 @@
 # Spielekiste · Wortleiter
 
-Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Spiele: Wortleiter, Wortquiz, Wortknacker, Schätz-ma und 4 Groups.
+Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Spiele: Wortleiter, Wortquiz, Wortknacker, Schätz-ma, 4 Groups und Wortsalat.
 
 ## Level
 - `public/levels.json`: 4 Stufen (Leicht, Normal, Mittel, Schwer) × 100 Level, steigend schwerer, plus 365 Tagesrätsel.
@@ -30,6 +30,11 @@ Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Spiele: Wortleiter, W
 - `npm run build:groups` prüft 16 verschiedene Wörter, keine doppelten Gruppen und mit `alt` **genau eine** mögliche Aufteilung; schreibt `public/fourgroups.json`.
 - Unbegrenzte Versuche, Hinweis „3 von 4“. 7 🪙 beim ersten Lösen; Tipp (3 🪙) verrät einen Gruppennamen; Aufgeben zeigt die Lösung ohne Münzen.
 
+## Wortsalat
+- Gesuchte Wörter: handverlesene Nomen in `data/wortsalat/nomen.txt`.
+- `npm run build:salat` erzeugt `public/wortsalat.json` (je Stufe 50 Level, fester Zufalls-Seed): Das Wabenraster (Leicht 3×4, Mittel 4×5, Schwer 5×6) wird lückenlos in die Wörter zerlegt, jedes Wort hat **genau einen** Weg. Bonuswörter (alle anderen gültigen Wörter 3–8 Buchstaben) werden vorberechnet – dafür nutzt der Generator `public/words/allowed-7/8.json`, die nicht in den Precache kommen.
+- Medaille nach Tipps (0 Gold, 1 Silber, sonst Bronze); +1 🪙 je selbst gefundenem Wort, +3 bei Gold, Bonuswörter +1 (max. 5 pro Level). Tipps: Anfangsbuchstabe 10 🪙, Wort 25 🪙.
+
 ## Struktur
 - `public/js/logic/ladder.js`: reine Wortlogik (Zugprüfung, Graph mit Wildcard-Buckets, BFS, Tipp, Medaillen)
 - `public/js/logic/generator.js`: Rätsel-Generator, Schwierigkeitsstufen, Sortierung, Tagesrätsel-Index
@@ -39,6 +44,7 @@ Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Spiele: Wortleiter, W
 - `public/js/wortknacker.js` + `logic/knacker.js`: Wortknacker
 - `public/js/schaetzma.js` + `logic/schaetz.js`: Schätz-ma
 - `public/js/fourgroups.js` + `logic/groups.js`: 4 Groups
+- `public/js/wortsalat.js` + `logic/salat.js`: Wortsalat
 - `public/js/tutorial.js`: Anleitungen zum Durchblättern (?-Knopf, beim ersten Öffnen eines Spiels automatisch)
 - `public/js/logic/economy.js`: Münzen, Bonus, Teilen-Text, Statistik
 - `scripts/`: Build der Wortlisten, Level (`generate-levels.mjs`) und des Service Workers

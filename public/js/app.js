@@ -10,6 +10,7 @@ import { createWortquiz } from './wortquiz.js';
 import { createWortknacker } from './wortknacker.js';
 import { createSchaetzma } from './schaetzma.js';
 import { createFourGroups } from './fourgroups.js';
+import { createWortsalat } from './wortsalat.js';
 import { openTutorial, TUTORIALS } from './tutorial.js';
 
 const $ = (id) => document.getElementById(id);
@@ -24,7 +25,7 @@ let game = null; // { puzzle, ladder, selected, hints, gaveUp, done, replay, coi
 let currentView = 'hub';
 let currentStage = null;
 let currentGame = 'wl'; // 'wl' Wortleiter, 'wq' Wortquiz, 'wk' Wortknacker, 'sm' Schätz-ma, 'fg' 4 Groups
-const GAME_TITLE = { wl: 'Wortleiter', wq: 'Wortquiz', wk: 'Wortknacker', sm: 'Schätz-ma', fg: '4 Groups' };
+const GAME_TITLE = { wl: 'Wortleiter', wq: 'Wortquiz', wk: 'Wortknacker', sm: 'Schätz-ma', fg: '4 Groups', ws: 'Wortsalat' };
 
 // ---------- Daten ----------
 async function loadJSON(path) {
@@ -56,7 +57,7 @@ function medalStar(m, cls = '') {
 }
 
 // ---------- Navigation ----------
-const VIEWS = ['hub', 'wl', 'levels', 'game', 'stats', 'wq', 'wqgame', 'wk', 'wkgame', 'sm', 'smgame', 'fg', 'fggame'];
+const VIEWS = ['hub', 'wl', 'levels', 'game', 'stats', 'wq', 'wqgame', 'wk', 'wkgame', 'sm', 'smgame', 'fg', 'fggame', 'ws', 'wsgame'];
 // Spiele mit eigenem Modul: Kürzel → Instanz (wird unten gefüllt)
 const MODS = {};
 
@@ -68,6 +69,7 @@ function show(view, opts = {}) {
   if (view === 'wk' || view === 'wkgame') currentGame = 'wk';
   if (view === 'sm' || view === 'smgame') currentGame = 'sm';
   if (view === 'fg' || view === 'fggame') currentGame = 'fg';
+  if (view === 'ws' || view === 'wsgame') currentGame = 'ws';
   for (const v of VIEWS) $(`view-${v}`).hidden = view !== v;
   $('btn-back').hidden = view === 'hub';
   $('app-title').textContent = view === 'hub' ? 'Spielekiste' : GAME_TITLE[currentGame];
@@ -83,6 +85,7 @@ function show(view, opts = {}) {
   if (view === 'wk') { wk.renderOverview(); firstVisit('wk'); }
   if (view === 'sm') { sm.renderOverview(); firstVisit('sm'); }
   if (view === 'fg') { fg.renderOverview(); firstVisit('fg'); }
+  if (view === 'ws') { ws.renderOverview(); firstVisit('ws'); }
   window.scrollTo(0, 0);
 }
 
@@ -95,6 +98,7 @@ function goBack() {
   if (currentView === 'wkgame') return show('levels', { stage: wk.game?.stage || currentStage });
   if (currentView === 'smgame') return show('levels', { stage: sm.game?.stage || currentStage });
   if (currentView === 'fggame') return show('levels', { stage: fg.game?.stage || currentStage });
+  if (currentView === 'wsgame') return show('levels', { stage: ws.game?.stage || currentStage });
   if (currentView === 'levels') return show(currentGame);
   show(currentView === 'stats' ? 'wl' : 'hub');
 }
@@ -108,6 +112,7 @@ function renderHub() {
   $('hub-wk-info').textContent = wk.hubInfo();
   $('hub-sm-info').textContent = sm.hubInfo();
   $('hub-fg-info').textContent = fg.hubInfo();
+  $('hub-ws-info').textContent = ws.hubInfo();
 }
 
 // ---------- Wortleiter-Übersicht ----------
@@ -687,6 +692,7 @@ document.addEventListener('keydown', (e) => {
   if (!$('view-wkgame').hidden) return wk.keydown(e);
   if (!$('view-smgame').hidden) return sm.keydown(e);
   if (!$('view-fggame').hidden) return fg.keydown(e);
+  if (!$('view-wsgame').hidden) return ws.keydown(e);
   if (!game || $('view-game').hidden) return;
   const n = current().length;
   if (e.key === 'ArrowLeft') game.selected = (game.selected + n - 1) % n;
@@ -705,6 +711,8 @@ function wire() {
   wk.wire();
   sm.wire();
   fg.wire();
+  ws.wire();
+  $('btn-open-wortsalat').addEventListener('click', () => show('ws'));
   $('btn-open-schaetzma').addEventListener('click', () => show('sm'));
   $('btn-open-fourgroups').addEventListener('click', () => show('fg'));
   $('btn-open-wortknacker').addEventListener('click', () => show('wk'));
@@ -743,7 +751,7 @@ async function main() {
   wire();
   updateCoins();
   try {
-    await Promise.all([loadData(), wq.load(), wk.load(), sm.load(), fg.load()]);
+    await Promise.all([loadData(), wq.load(), wk.load(), sm.load(), fg.load(), ws.load()]);
   } catch (err) {
     document.body.insertAdjacentHTML('beforeend', `<p class="message error">Daten konnten nicht geladen werden: ${err.message}</p>`);
     return;
@@ -753,7 +761,10 @@ async function main() {
   const savedWk = progress.wkGame;
   const savedSm = progress.smGame;
   const savedFg = progress.fgGame;
-  if (savedFg && !savedFg.done && (currentStage = savedFg.stage) && fg.resume(savedFg)) {
+  const savedWs = progress.wsGame;
+  if (savedWs && !savedWs.done && (currentStage = savedWs.stage) && ws.resume(savedWs)) {
+    // Wortsalat-Level fortsetzen
+  } else if (savedFg && !savedFg.done && (currentStage = savedFg.stage) && fg.resume(savedFg)) {
     // 4-Groups-Rätsel fortsetzen
   } else if (savedSm && !savedSm.done && (currentStage = savedSm.stage) && sm.resume(savedSm)) {
     // Schätz-ma-Frage fortsetzen
@@ -815,6 +826,12 @@ const fg = createFourGroups({
   progress: () => progress,
 });
 
-Object.assign(MODS, { wq, wk, sm, fg });
+const ws = createWortsalat({
+  $, openDialog, store, show,
+  updateCoins: (g) => updateCoins(g),
+  progress: () => progress,
+});
+
+Object.assign(MODS, { wq, wk, sm, fg, ws });
 
 main();
