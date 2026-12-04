@@ -513,3 +513,7 @@ button, .key, .tile, .card { touch-action: manipulation; -webkit-tap-highlight-c
 .demo-cards .fg-card { min-height: 40px; display: grid; place-items: center; font-size: .66rem; cursor: default; }
 .demo-bar { width: 100%; }
 .demo-games { flex-wrap: wrap; }
+
+/* Ausgewähltes Kästchen in scrollenden Bereichen (Wortknacker, Wortquiz): Markierung innen statt Rahmen außen,
+   sonst wird sie oben abgeschnitten und überlappt die Nachbarn. */
+.wk-board .tile.selected, .wq-chain .tile.selected { outline: none; transform: none; border-color: var(--violet); box-shadow: inset 0 0 0 2px var(--violet), 0 3px 0 var(--violet); background: color-mix(in srgb, var(--violet) 10%, var(--surface)); }
