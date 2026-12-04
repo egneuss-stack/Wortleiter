@@ -432,3 +432,7 @@ button.card.level { width: 100%; text-align: left; font: inherit; color: var(--t
 @media (prefers-reduced-motion: reduce) { .tut-page, .demo-tile.pop, .demo-keys span.hl { animation: none; } }
 dialog:focus, dialog:focus-visible { outline: none; }
 .demo-tile.blank { border-color: var(--muted); opacity: .6; }
+
+/* Kein Doppeltipp-Zoom */
+html, body { touch-action: manipulation; }
+button, .key, .tile, .card { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }

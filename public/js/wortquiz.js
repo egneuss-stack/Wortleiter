@@ -400,13 +400,6 @@ export function createWortquiz(ctx) {
     $('wq-hint-word').addEventListener('click', hintWord);
     $('wq-giveup').addEventListener('click', giveUp);
     $('wq-report').addEventListener('click', report);
-    $('wq-type-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const v = $('wq-type-input').value.trim().toLowerCase();
-      if (!v) return;
-      $('wq-type-input').value = '';
-      guess(v);
-    });
   }
 
   return {

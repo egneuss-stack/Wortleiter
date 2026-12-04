@@ -719,13 +719,6 @@ function wire() {
     openDialog('<h2>Alle Meldungen löschen?</h2><div class="row"><button class="btn" value="no">Nein</button><button class="btn primary" value="yes">Löschen</button></div>',
       (v) => { if (v === 'yes') { store.clearReports(); renderWortleiter(); } });
   });
-  $('type-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const v = $('type-input').value.trim().toLowerCase();
-    if (!v) return;
-    $('type-input').value = '';
-    tryMove(v);
-  });
 }
 
 async function main() {
