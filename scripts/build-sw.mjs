@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = join(ROOT, 'public');
-// Nur was die App lädt: Wortlisten für 4 und 5 Buchstaben.
-const SKIP = [/^sw\.js$/, /^words\/.*-(3|6)\.json$/, /^words\/meta\.json$/];
+// Nur was die App lädt: Wortlisten für 4 und 5 Buchstaben, dazu allowed-6 für Wortknacker.
+const SKIP = [/^sw\.js$/, /^words\/.*-3\.json$/, /^words\/(puzzle|base)-6\.json$/, /^words\/meta\.json$/];
 
 function walk(dir) {
   return readdirSync(dir).flatMap((f) => {

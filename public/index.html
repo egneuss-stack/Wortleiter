@@ -34,8 +34,12 @@
       <span class="game-text"><strong>Wortquiz</strong><span id="hub-wq-info">Rätsel mit Hinweisen</span></span>
       <span class="chev">›</span>
     </button>
+    <button class="game-card wortknacker" id="btn-open-wortknacker">
+      <span class="game-icon">🔐</span>
+      <span class="game-text"><strong>Wortknacker</strong><span id="hub-wk-info">Wörter mit Farb-Hinweisen</span></span>
+      <span class="chev">›</span>
+    </button>
     <div class="soon-grid">
-      <div class="game-card soon"><span class="game-icon">🔢</span><span class="game-text"><strong>Bald verfügbar</strong><span>Neues Rätsel</span></span></div>
       <div class="game-card soon"><span class="game-icon">🎲</span><span class="game-text"><strong>Bald verfügbar</strong><span>Neues Rätsel</span></span></div>
     </div>
     <p class="footnote">Spielekiste · frei &amp; werbefrei</p>
@@ -122,6 +126,29 @@
       <button class="btn small" type="submit">OK</button>
     </form>
     <div class="keyboard" id="wq-keyboard" aria-label="Bildschirmtastatur"></div>
+  </main>
+
+  <main id="view-wk" class="view" hidden>
+    <section class="card wq-intro">
+      <h2>🔐 Wortknacker</h2>
+      <p class="muted">Errate das Wort. <span class="wk-legend wk-green">grün</span> = richtige Stelle, <span class="wk-legend wk-yellow">gelb</span> = kommt vor, <span class="wk-legend wk-grey">grau</span> = kommt nicht vor.</p>
+    </section>
+    <section class="levels" id="wk-stages"></section>
+    <p class="footnote">Wortdaten: igerman98 (GPL) · OpenSubtitles-Häufigkeiten (CC BY-SA 4.0) · Bedeutungen: Wiktionary (CC BY-SA)</p>
+  </main>
+
+  <main id="view-wkgame" class="view" hidden>
+    <div class="goal-bar">
+      <span class="tag" id="wk-label"></span>
+      <span class="muted" id="wk-counter"></span>
+    </div>
+    <div class="wk-board" id="wk-board" aria-label="Rateversuche"></div>
+    <div class="message" id="wk-message" role="status" aria-live="polite"></div>
+    <div class="actions">
+      <button class="btn small" id="wk-hint">💡 Buchstabe</button>
+      <button class="btn small" id="wk-giveup">🏳 Aufgeben</button>
+    </div>
+    <div class="keyboard" id="wk-keyboard" aria-label="Bildschirmtastatur"></div>
   </main>
 
   <main id="view-stats" class="view" hidden>

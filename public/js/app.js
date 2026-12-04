@@ -7,6 +7,7 @@ import {
 } from './logic/economy.js';
 import { lookupMeaning, wiktionaryUrl } from './logic/meaning.js';
 import { createWortquiz } from './wortquiz.js';
+import { createWortknacker } from './wortknacker.js';
 
 const $ = (id) => document.getElementById(id);
 const LENGTHS = [4, 5];
@@ -19,7 +20,8 @@ let progress = store.loadProgress();
 let game = null; // { puzzle, ladder, selected, hints, gaveUp, done, replay, coined }
 let currentView = 'hub';
 let currentStage = null;
-let currentGame = 'wl'; // 'wl' = Wortleiter, 'wq' = Wortquiz
+let currentGame = 'wl'; // 'wl' = Wortleiter, 'wq' = Wortquiz, 'wk' = Wortknacker
+const GAME_TITLE = { wl: 'Wortleiter', wq: 'Wortquiz', wk: 'Wortknacker' };
 
 // ---------- Daten ----------
 async function loadJSON(path) {
@@ -34,6 +36,7 @@ async function loadData() {
     jobs.push(loadJSON(`words/allowed-${n}.json`).then((w) => (data.allowed[n] = new Set(w))));
     jobs.push(loadJSON(`words/puzzle-${n}.json`).then((w) => (data.puzzleGraph[n] = new WordGraph(w))));
   }
+  jobs.push(loadJSON('words/allowed-6.json').then((w) => (data.allowed[6] = new Set(w))));
   await Promise.all(jobs);
 }
 
@@ -50,21 +53,27 @@ function medalStar(m, cls = '') {
 }
 
 // ---------- Navigation ----------
-const VIEWS = ['hub', 'wl', 'levels', 'game', 'stats', 'wq', 'wqgame'];
+const VIEWS = ['hub', 'wl', 'levels', 'game', 'stats', 'wq', 'wqgame', 'wk', 'wkgame'];
 
 function show(view, opts = {}) {
   currentView = view;
   if (opts.stage) currentStage = opts.stage;
   if (view === 'wl' || view === 'game' || view === 'stats') currentGame = 'wl';
   if (view === 'wq' || view === 'wqgame') currentGame = 'wq';
+  if (view === 'wk' || view === 'wkgame') currentGame = 'wk';
   for (const v of VIEWS) $(`view-${v}`).hidden = view !== v;
   $('btn-back').hidden = view === 'hub';
-  $('app-title').textContent = view === 'hub' ? 'Spielekiste' : currentGame === 'wq' ? 'Wortquiz' : 'Wortleiter';
+  $('app-title').textContent = view === 'hub' ? 'Spielekiste' : GAME_TITLE[currentGame];
   if (view === 'hub') renderHub();
   if (view === 'wl') renderWortleiter();
-  if (view === 'levels') (currentGame === 'wq' ? wq.renderLevels(currentStage) : renderLevels());
+  if (view === 'levels') {
+    if (currentGame === 'wq') wq.renderLevels(currentStage);
+    else if (currentGame === 'wk') wk.renderLevels(currentStage);
+    else renderLevels();
+  }
   if (view === 'stats') renderStats();
   if (view === 'wq') wq.renderOverview();
+  if (view === 'wk') wk.renderOverview();
   window.scrollTo(0, 0);
 }
 
@@ -74,7 +83,8 @@ function goBack() {
     return show('wl');
   }
   if (currentView === 'wqgame') return show('levels', { stage: wq.game?.stage || currentStage });
-  if (currentView === 'levels') return show(currentGame === 'wq' ? 'wq' : 'wl');
+  if (currentView === 'wkgame') return show('levels', { stage: wk.game?.stage || currentStage });
+  if (currentView === 'levels') return show(currentGame);
   show(currentView === 'stats' ? 'wl' : 'hub');
 }
 
@@ -84,6 +94,7 @@ function renderHub() {
   const max = Object.keys(DIFFICULTIES).reduce((a, k) => a + maxPoints(k), 0);
   $('hub-wl-info').textContent = `${total}/${max} ⭐ · Tagesrätsel + ${max / 3} Level`;
   $('hub-wq-info').textContent = wq.hubInfo();
+  $('hub-wk-info').textContent = wk.hubInfo();
 }
 
 // ---------- Wortleiter-Übersicht ----------
@@ -623,10 +634,11 @@ function exportReports() {
 
 function helpDialog() {
   if (currentGame === 'wq' && currentView !== 'hub') return wq.help();
+  if (currentGame === 'wk' && currentView !== 'hub') return wk.help();
   if (currentView === 'hub') {
     openDialog(`
       <h2>Spielekiste</h2>
-      <p>Hier sammeln sich kleine Rätsel für zwischendurch: <strong>Wortleiter</strong> und <strong>Wortquiz</strong> – weitere Spiele folgen.</p>
+      <p>Hier sammeln sich kleine Rätsel für zwischendurch: <strong>Wortleiter</strong>, <strong>Wortquiz</strong> und <strong>Wortknacker</strong> – weitere Spiele folgen.</p>
       <p class="muted">Deine 🪙 Münzen gelten für alle Spiele. Alles wird nur auf deinem Gerät gespeichert.</p>
       <div class="row"><button class="btn primary" value="ok">Los</button></div>`);
     return;
@@ -670,6 +682,7 @@ function buildKeyboard(kb, onLetter) {
 document.addEventListener('keydown', (e) => {
   if ($('dlg').open || e.target.tagName === 'INPUT') return;
   if (!$('view-wqgame').hidden) return wq.keydown(e);
+  if (!$('view-wkgame').hidden) return wk.keydown(e);
   if (!game || $('view-game').hidden) return;
   const n = current().length;
   if (e.key === 'ArrowLeft') game.selected = (game.selected + n - 1) % n;
@@ -685,6 +698,8 @@ document.addEventListener('keydown', (e) => {
 function wire() {
   buildKeyboard($('keyboard'), pressLetter);
   wq.wire();
+  wk.wire();
+  $('btn-open-wortknacker').addEventListener('click', () => show('wk'));
   $('btn-open-wortquiz').addEventListener('click', () => show('wq'));
   $('btn-back').addEventListener('click', goBack);
   $('btn-help').addEventListener('click', helpDialog);
@@ -698,7 +713,11 @@ function wire() {
   });
   $('level-grid').addEventListener('click', (e) => {
     const b = e.target.closest('[data-level]');
-    if (b) (currentGame === 'wq' ? wq.play(currentStage, Number(b.dataset.level)) : playLevel(currentStage, Number(b.dataset.level)));
+    if (!b) return;
+    const n = Number(b.dataset.level);
+    if (currentGame === 'wq') wq.play(currentStage, n);
+    else if (currentGame === 'wk') wk.play(currentStage, n);
+    else playLevel(currentStage, n);
   });
   $('btn-undo').addEventListener('click', undo);
   $('btn-restart').addEventListener('click', restart);
@@ -723,14 +742,17 @@ async function main() {
   wire();
   updateCoins();
   try {
-    await Promise.all([loadData(), wq.load()]);
+    await Promise.all([loadData(), wq.load(), wk.load()]);
   } catch (err) {
     document.body.insertAdjacentHTML('beforeend', `<p class="message error">Daten konnten nicht geladen werden: ${err.message}</p>`);
     return;
   }
   const saved = progress.game;
   const savedWq = progress.wqGame;
-  if (savedWq && !savedWq.done && (currentStage = savedWq.stage) && wq.resume(savedWq)) {
+  const savedWk = progress.wkGame;
+  if (savedWk && !savedWk.done && (currentStage = savedWk.stage) && wk.resume(savedWk)) {
+    // Wortknacker-Wort fortsetzen
+  } else if (savedWq && !savedWq.done && (currentStage = savedWq.stage) && wq.resume(savedWq)) {
     // Wortquiz-Rätsel fortsetzen
   } else if (saved?.puzzle?.v === 2 && !saved.done && !(saved.puzzle.isDaily && saved.puzzle.dailyDate !== localDateString())) {
     if (saved.puzzle.stage) currentStage = saved.puzzle.stage;
@@ -761,6 +783,13 @@ async function main() {
 }
 
 const wq = createWortquiz({
+  $, openDialog, store, meaningsDialog, buildKeyboard, show,
+  updateCoins: (g) => updateCoins(g),
+  progress: () => progress,
+  allowed: (n) => data.allowed[n] || new Set(),
+});
+
+const wk = createWortknacker({
   $, openDialog, store, meaningsDialog, buildKeyboard, show,
   updateCoins: (g) => updateCoins(g),
   progress: () => progress,
