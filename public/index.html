@@ -29,8 +29,12 @@
       <span class="game-text"><strong>Wortleiter</strong><span id="hub-wl-info">Ein Buchstabe pro Zug</span></span>
       <span class="chev">›</span>
     </button>
+    <button class="game-card wortquiz" id="btn-open-wortquiz">
+      <span class="game-icon">🧩</span>
+      <span class="game-text"><strong>Wortquiz</strong><span id="hub-wq-info">Rätsel mit Hinweisen</span></span>
+      <span class="chev">›</span>
+    </button>
     <div class="soon-grid">
-      <div class="game-card soon"><span class="game-icon">🧩</span><span class="game-text"><strong>Bald verfügbar</strong><span>Neues Rätsel</span></span></div>
       <div class="game-card soon"><span class="game-icon">🔢</span><span class="game-text"><strong>Bald verfügbar</strong><span>Neues Rätsel</span></span></div>
       <div class="game-card soon"><span class="game-icon">🎲</span><span class="game-text"><strong>Bald verfügbar</strong><span>Neues Rätsel</span></span></div>
     </div>
@@ -88,6 +92,36 @@
       <button class="btn small" type="submit">OK</button>
     </form>
     <div class="keyboard" id="keyboard" aria-label="Bildschirmtastatur"></div>
+  </main>
+
+  <main id="view-wq" class="view" hidden>
+    <section class="card wq-intro">
+      <h2>🧩 Wortquiz</h2>
+      <p class="muted">Löse den Hinweis – die Lösung unterscheidet sich vom vorherigen Wort in genau einem Buchstaben.</p>
+    </section>
+    <section class="levels" id="wq-stages"></section>
+    <p class="footnote">Hinweise: eigene Texte · Wortdaten: igerman98 (GPL) · Bedeutungen: Wiktionary (CC BY-SA)</p>
+  </main>
+
+  <main id="view-wqgame" class="view" hidden>
+    <div class="goal-bar">
+      <span class="tag" id="wq-label"></span>
+      <span class="muted" id="wq-counter"></span>
+    </div>
+    <ol class="wq-chain" id="wq-chain" aria-label="Wortkette"></ol>
+    <div class="message" id="wq-message" role="status" aria-live="polite"></div>
+    <div class="wq-clue" id="wq-clue" aria-live="polite"></div>
+    <div class="actions">
+      <button class="btn small" id="wq-hint-pos">📍 Stelle</button>
+      <button class="btn small" id="wq-hint-word">💡 Wort</button>
+      <button class="btn small" id="wq-giveup">🏳 Aufgeben</button>
+      <button class="btn small" id="wq-report">⚑ Melden</button>
+    </div>
+    <form class="type-row" id="wq-type-form" autocomplete="off">
+      <input id="wq-type-input" inputmode="text" autocapitalize="off" spellcheck="false" placeholder="…oder ganzes Wort tippen" aria-label="Wort eingeben">
+      <button class="btn small" type="submit">OK</button>
+    </form>
+    <div class="keyboard" id="wq-keyboard" aria-label="Bildschirmtastatur"></div>
   </main>
 
   <main id="view-stats" class="view" hidden>

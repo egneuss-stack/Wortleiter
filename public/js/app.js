@@ -6,6 +6,7 @@ import {
   coinsForMove, strongHint, payForHint, shareText, summarize, solveBonus, stagePoints, HINT_COST, BONUS_PERFECT, BONUS_DAILY,
 } from './logic/economy.js';
 import { lookupMeaning, wiktionaryUrl } from './logic/meaning.js';
+import { createWortquiz } from './wortquiz.js';
 
 const $ = (id) => document.getElementById(id);
 const LENGTHS = [4, 5];
@@ -18,6 +19,7 @@ let progress = store.loadProgress();
 let game = null; // { puzzle, ladder, selected, hints, gaveUp, done, replay, coined }
 let currentView = 'hub';
 let currentStage = null;
+let currentGame = 'wl'; // 'wl' = Wortleiter, 'wq' = Wortquiz
 
 // ---------- Daten ----------
 async function loadJSON(path) {
@@ -48,18 +50,21 @@ function medalStar(m, cls = '') {
 }
 
 // ---------- Navigation ----------
-const PARENT = { wl: 'hub', levels: 'wl', stats: 'wl' };
+const VIEWS = ['hub', 'wl', 'levels', 'game', 'stats', 'wq', 'wqgame'];
 
 function show(view, opts = {}) {
   currentView = view;
   if (opts.stage) currentStage = opts.stage;
-  for (const v of ['hub', 'wl', 'levels', 'game', 'stats']) $(`view-${v}`).hidden = view !== v;
+  if (view === 'wl' || view === 'game' || view === 'stats') currentGame = 'wl';
+  if (view === 'wq' || view === 'wqgame') currentGame = 'wq';
+  for (const v of VIEWS) $(`view-${v}`).hidden = view !== v;
   $('btn-back').hidden = view === 'hub';
-  $('app-title').textContent = view === 'hub' ? 'Spielekiste' : 'Wortleiter';
+  $('app-title').textContent = view === 'hub' ? 'Spielekiste' : currentGame === 'wq' ? 'Wortquiz' : 'Wortleiter';
   if (view === 'hub') renderHub();
   if (view === 'wl') renderWortleiter();
-  if (view === 'levels') renderLevels();
+  if (view === 'levels') (currentGame === 'wq' ? wq.renderLevels(currentStage) : renderLevels());
   if (view === 'stats') renderStats();
+  if (view === 'wq') wq.renderOverview();
   window.scrollTo(0, 0);
 }
 
@@ -68,7 +73,9 @@ function goBack() {
     if (game?.puzzle.stage) return show('levels', { stage: game.puzzle.stage });
     return show('wl');
   }
-  show(PARENT[currentView] || 'hub');
+  if (currentView === 'wqgame') return show('levels', { stage: wq.game?.stage || currentStage });
+  if (currentView === 'levels') return show(currentGame === 'wq' ? 'wq' : 'wl');
+  show(currentView === 'stats' ? 'wl' : 'hub');
 }
 
 // ---------- Spielekiste ----------
@@ -76,6 +83,7 @@ function renderHub() {
   const total = Object.keys(DIFFICULTIES).reduce((a, k) => a + stagePoints(progress.levels[k]), 0);
   const max = Object.keys(DIFFICULTIES).reduce((a, k) => a + maxPoints(k), 0);
   $('hub-wl-info').textContent = `${total}/${max} ⭐ · Tagesrätsel + ${max / 3} Level`;
+  $('hub-wq-info').textContent = wq.hubInfo();
 }
 
 // ---------- Wortleiter-Übersicht ----------
@@ -437,7 +445,7 @@ function resultDialog(m = null) {
   (v) => {
     if (v === 'list') goBack();
     if (v === 'next') playLevel(puzzle.stage, puzzle.level + 1);
-    if (v === 'meanings') meaningsDialog(() => resultDialog(m));
+    if (v === 'meanings') meaningsDialog([...game.ladder, ...game.puzzle.solution], () => resultDialog(m));
   });
   $('btn-share').addEventListener('click', () => shareResult(m));
 }
@@ -469,8 +477,8 @@ function escapeHTML(t) {
   return t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 }
 
-function meaningsDialog(back) {
-  const words = [...new Set([...game.ladder, ...game.puzzle.solution])];
+function meaningsDialog(list, back) {
+  const words = [...new Set(list)];
   openDialog(`
     <h2>Wortbedeutungen</h2>
     <p class="muted small">Quelle: Wiktionary (CC BY-SA). Braucht Internet.</p>
@@ -614,10 +622,11 @@ function exportReports() {
 }
 
 function helpDialog() {
+  if (currentGame === 'wq' && currentView !== 'hub') return wq.help();
   if (currentView === 'hub') {
     openDialog(`
       <h2>Spielekiste</h2>
-      <p>Hier sammeln sich kleine Rätsel für zwischendurch. Los geht es mit <strong>Wortleiter</strong> – weitere Spiele folgen.</p>
+      <p>Hier sammeln sich kleine Rätsel für zwischendurch: <strong>Wortleiter</strong> und <strong>Wortquiz</strong> – weitere Spiele folgen.</p>
       <p class="muted">Deine 🪙 Münzen gelten für alle Spiele. Alles wird nur auf deinem Gerät gespeichert.</p>
       <div class="row"><button class="btn primary" value="ok">Los</button></div>`);
     return;
@@ -638,8 +647,7 @@ function helpDialog() {
 }
 
 // ---------- Tastatur ----------
-function buildKeyboard() {
-  const kb = $('keyboard');
+function buildKeyboard(kb, onLetter) {
   for (const row of KEYS) {
     const r = document.createElement('div');
     r.className = 'kb-row';
@@ -655,12 +663,14 @@ function buildKeyboard() {
   }
   kb.addEventListener('click', (e) => {
     const ch = e.target.closest('.key')?.dataset.ch;
-    if (ch) pressLetter(ch);
+    if (ch) onLetter(ch);
   });
 }
 
 document.addEventListener('keydown', (e) => {
-  if (!game || $('view-game').hidden || $('dlg').open || e.target.tagName === 'INPUT') return;
+  if ($('dlg').open || e.target.tagName === 'INPUT') return;
+  if (!$('view-wqgame').hidden) return wq.keydown(e);
+  if (!game || $('view-game').hidden) return;
   const n = current().length;
   if (e.key === 'ArrowLeft') game.selected = (game.selected + n - 1) % n;
   else if (e.key === 'ArrowRight') game.selected = (game.selected + 1) % n;
@@ -673,7 +683,9 @@ document.addEventListener('keydown', (e) => {
 
 // ---------- Verdrahtung ----------
 function wire() {
-  buildKeyboard();
+  buildKeyboard($('keyboard'), pressLetter);
+  wq.wire();
+  $('btn-open-wortquiz').addEventListener('click', () => show('wq'));
   $('btn-back').addEventListener('click', goBack);
   $('btn-help').addEventListener('click', helpDialog);
   $('btn-shop').addEventListener('click', coinsDialog);
@@ -686,7 +698,7 @@ function wire() {
   });
   $('level-grid').addEventListener('click', (e) => {
     const b = e.target.closest('[data-level]');
-    if (b) playLevel(currentStage, Number(b.dataset.level));
+    if (b) (currentGame === 'wq' ? wq.play(currentStage, Number(b.dataset.level)) : playLevel(currentStage, Number(b.dataset.level)));
   });
   $('btn-undo').addEventListener('click', undo);
   $('btn-restart').addEventListener('click', restart);
@@ -711,13 +723,16 @@ async function main() {
   wire();
   updateCoins();
   try {
-    await loadData();
+    await Promise.all([loadData(), wq.load()]);
   } catch (err) {
     document.body.insertAdjacentHTML('beforeend', `<p class="message error">Daten konnten nicht geladen werden: ${err.message}</p>`);
     return;
   }
   const saved = progress.game;
-  if (saved?.puzzle?.v === 2 && !saved.done && !(saved.puzzle.isDaily && saved.puzzle.dailyDate !== localDateString())) {
+  const savedWq = progress.wqGame;
+  if (savedWq && !savedWq.done && (currentStage = savedWq.stage) && wq.resume(savedWq)) {
+    // Wortquiz-Rätsel fortsetzen
+  } else if (saved?.puzzle?.v === 2 && !saved.done && !(saved.puzzle.isDaily && saved.puzzle.dailyDate !== localDateString())) {
     if (saved.puzzle.stage) currentStage = saved.puzzle.stage;
     startGame(saved.puzzle, saved);
   } else {
@@ -744,5 +759,12 @@ async function main() {
     }).catch(() => {});
   }
 }
+
+const wq = createWortquiz({
+  $, openDialog, store, meaningsDialog, buildKeyboard, show,
+  updateCoins: (g) => updateCoins(g),
+  progress: () => progress,
+  allowed: (n) => data.allowed[n] || new Set(),
+});
 
 main();

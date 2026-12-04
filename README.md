@@ -1,6 +1,6 @@
 # Spielekiste · Wortleiter
 
-Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Erstes Spiel: deutsche Wortleiter.
+Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Spiele: Wortleiter und Wortquiz.
 
 ## Level
 - `public/levels.json`: 4 Stufen (Leicht, Normal, Mittel, Schwer) × 100 Level, steigend schwerer, plus 365 Tagesrätsel.
@@ -8,11 +8,18 @@ Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Erstes Spiel: deutsch
 - Pro Stufe kommt jedes Start-/Zielwort höchstens einmal vor, jedes Wortpaar insgesamt höchstens einmal.
 - Medaillen: Platin (unter Optimum) 4, Gold (Optimum) 3, Silber (+1) 2, Bronze 1 Punkt; mit Tipp höchstens Silber.
 
+## Wortquiz
+- Rätsel stehen in `data/wortquiz/{einfach,mittel,schwer}.json` als `[start, [wort, hinweis], …]` (eigene Hinweistexte).
+- `npm run build:quiz` prüft jede Kette (genau ein Buchstabe pro Schritt, Wort in der Wortliste, nichts doppelt) und schreibt `public/quiz.json`.
+- `node scripts/check-quiz.mjs data/wortquiz/mittel.json` zeigt zu jedem Schritt die verwechselbaren Nachbarwörter – zum Prüfen auf mehrdeutige Hinweise.
+- Tipps: Stelle 10 🪙, Wort 25 🪙 (nach gekaufter Stelle 15 🪙). +1 🪙 pro Wort, +3 🪙 ohne Tipp – nur beim ersten Lösen.
+
 ## Struktur
 - `public/js/logic/ladder.js`: reine Wortlogik (Zugprüfung, Graph mit Wildcard-Buckets, BFS, Tipp, Medaillen)
 - `public/js/logic/generator.js`: Rätsel-Generator, Schwierigkeitsstufen, Sortierung, Tagesrätsel-Index
 - `public/js/storage.js`: localStorage (Fortschritt, Serie, Meldungen), alles mit try/catch
-- `public/js/app.js`: UI
+- `public/js/app.js`: UI (Spielekiste, Wortleiter)
+- `public/js/wortquiz.js` + `logic/quiz.js`: Wortquiz
 - `public/js/logic/economy.js`: Münzen, Bonus, Teilen-Text, Statistik
 - `scripts/`: Build der Wortlisten, Level (`generate-levels.mjs`) und des Service Workers
 - `data/manual/`: Korrekturlisten (whitelist, blacklist, puzzle-blacklist)
