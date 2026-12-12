@@ -5,7 +5,7 @@ import {
   validPath, salatMedal, salatPoints, salatCoins,
 } from './logic/salat.js';
 
-const STAGE_ICON = { leicht: '🌱', mittel: '🔥', schwer: '⚡' };
+const STAGE_ICON = { leicht: '🌱', mittel: '🔥', schwer: '⚡', mega: '🐘' };
 const medalStar = (m) => (m ? `<span class="medal-star medal-${m}" title="${MEDALS[m].label}">★</span>` : '');
 const big = (w) => [...w].map(upper).join('');
 const SQ3 = Math.sqrt(3) / 2;
@@ -136,7 +136,7 @@ export function createWortsalat(ctx) {
     const board = $('ws-board');
     const avail = board.parentElement.clientWidth || 360;
     const wByWidth = avail / (0.75 * (d.cols - 1) + 1);
-    const wByHeight = (window.innerHeight * 0.46) / (SQ3 * (d.rows + 0.5));
+    const wByHeight = (window.innerHeight * (d.tall ? 0.58 : 0.46)) / (SQ3 * (d.rows + 0.5));
     const w = Math.floor(Math.min(wByWidth, wByHeight, 104));
     const h = w * SQ3;
     geo = { w, h };

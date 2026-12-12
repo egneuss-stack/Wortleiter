@@ -32,7 +32,7 @@ Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Spiele: Wortleiter, W
 
 ## Wortsalat
 - Gesuchte Wörter: handverlesene Nomen in `data/wortsalat/nomen.txt`.
-- `npm run build:salat` erzeugt `public/wortsalat.json` (je Stufe 50 Level, fester Zufalls-Seed): Wabenraster Leicht 3×4 / Mittel 4×5 / Schwer 5×6 mit 4 / 6 / 8 gesuchten Wörtern, die sich **überkreuzen** (gemeinsame Waben mit gleichem Buchstaben); freie Waben bekommen Füllbuchstaben. Buchstaben werden beim Finden nicht verbraucht. Bonuswörter = häufige Wörter (`public/words/base-3…8.json` + Nomenliste), die sich im Raster wischen lassen; der Generator verwirft Level mit zu vielen Bonuswörtern.
+- `npm run build:salat` erzeugt `public/wortsalat.json` (je Stufe 50 Level, fester Zufalls-Seed): Wabenraster Leicht 3×4 / Mittel 4×5 / Schwer 5×6 / Mega 6×9 mit 4 / 6 / 8 / 12 gesuchten Wörtern (Mega: nicht schwerer, nur größer, Wörter mit 4–7 Buchstaben), die sich **überkreuzen** (gemeinsame Waben mit gleichem Buchstaben); freie Waben bekommen Füllbuchstaben. Buchstaben werden beim Finden nicht verbraucht. Bonuswort ist jedes gültige Wort aus `public/words/allowed-3…8.json` (auch gebeugte Formen) + Nomenliste, das sich im Raster wischen lässt. Die Level-Auswahl (Verwerfen zu wortreicher Raster) nutzt weiter nur die Grundformen, damit bestehende Level unverändert bleiben.
 - Medaille nach Tipps (0 Gold, 1 Silber, sonst Bronze); +1 🪙 je selbst gefundenem Wort, +3 bei Gold, Bonuswörter +1 (max. 5 pro Level). Tipps: Anfangsbuchstabe 10 🪙, Wort 25 🪙.
 
 ## Struktur

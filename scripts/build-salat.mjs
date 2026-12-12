@@ -10,7 +10,7 @@ import { SALAT_STAGES, neighbors } from '../public/js/logic/salat.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LEVELS = 50;
 const MIN_COVER = 0.7; // mindestens so viele Waben gehören zu gesuchten Wörtern
-const MAX_BONUS = { leicht: 8, mittel: 14, schwer: 26 };
+const MAX_BONUS = { leicht: 8, mittel: 14, schwer: 26, mega: Infinity };
 const FILLER = 'eeeeennnnriisssattdhulgcmobkfwz';
 
 function rng(seed) {
@@ -27,11 +27,15 @@ const shuffle = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) {
 
 // Gesuchte Wörter: handverlesene Nomen
 const nouns = [...new Set(readFileSync(join(ROOT, 'data/wortsalat/nomen.txt'), 'utf8').split('\n').filter((l) => !l.startsWith('#')).join(' ').split(/\s+/).filter(Boolean))];
-// Bonuswörter: Grundformen (häufig) + Nomen
+// Häufige Wörter (Grundformen + Nomen): steuern nur die Level-Auswahl (zu viele → Level verworfen),
+// damit die bisherigen Level unverändert bleiben.
 const dict = new Set(nouns.filter((w) => [...w].length <= 8));
 for (let n = 3; n <= 8; n++) for (const w of JSON.parse(readFileSync(join(ROOT, `public/words/base-${n}.json`), 'utf8'))) dict.add(w);
-const prefixes = new Set();
-for (const w of dict) for (let k = 1; k <= w.length; k++) prefixes.add(w.slice(0, k));
+// Als Bonuswort zählt jedes gültige Wort (auch gebeugte Formen wie Mehrzahl oder Verbformen).
+const full = new Set(dict);
+for (let n = 3; n <= 8; n++) for (const w of JSON.parse(readFileSync(join(ROOT, `public/words/allowed-${n}.json`), 'utf8'))) full.add(w);
+const prefixesOf = (set) => { const s = new Set(); for (const w of set) for (let k = 1; k <= w.length; k++) s.add(w.slice(0, k)); return s; };
+const DICTS = { base: { words: dict, prefixes: prefixesOf(dict) }, full: { words: full, prefixes: prefixesOf(full) } };
 
 /** Weg für `word` suchen, der vorhandene Buchstaben nur bei Gleichheit kreuzt. */
 function placeWord(grid, word, cols, rows, r, mustCross) {
@@ -60,14 +64,14 @@ function placeWord(grid, word, cols, rows, r, mustCross) {
 }
 
 /** Alle Wörterbuch-Wörter (3–8), die sich im Raster wischen lassen. */
-function allWords(letters, cols, rows) {
+function allWords(letters, cols, rows, { words: dictWords, prefixes } = DICTS.base) {
   const found = new Set();
   const used = new Set();
   function go(i, s) {
     const t = s + letters[i];
     if (!prefixes.has(t)) return;
     used.add(i);
-    if (t.length >= 3 && dict.has(t)) found.add(t);
+    if (t.length >= 3 && dictWords.has(t)) found.add(t);
     if (t.length < 8) for (const nb of neighbors(i, cols, rows)) if (!used.has(nb)) go(nb, t);
     used.delete(i);
   }
@@ -92,7 +96,7 @@ function occurs(letters, word, cols, rows) {
 
 const out = { stages: {} };
 for (const [stage, d] of Object.entries(SALAT_STAGES)) {
-  const r = rng({ leicht: 101, mittel: 202, schwer: 303 }[stage]);
+  const r = rng({ leicht: 101, mittel: 202, schwer: 303, mega: 404 }[stage]);
   const n = d.cols * d.rows;
   const cand = nouns.filter((w) => { const l = [...w].length; return l >= d.lengths[0] && l <= d.lengths[1]; });
   const usedCount = new Map();
@@ -120,8 +124,8 @@ for (const [stage, d] of Object.entries(SALAT_STAGES)) {
     const targets = new Set(words.map((x) => x.w));
     // Kein gesuchtes Wort darf im anderen stecken; alle müssen wischbar sein (sind sie per Bau)
     if (words.some((x) => !occurs(letters, x.w, d.cols, d.rows))) continue;
-    const bonus = [...allWords(letters, d.cols, d.rows)].filter((w) => !targets.has(w)).sort();
-    if (bonus.length > MAX_BONUS[stage]) continue;
+    if (MAX_BONUS[stage] !== Infinity && [...allWords(letters, d.cols, d.rows)].filter((w) => !targets.has(w)).length > MAX_BONUS[stage]) continue;
+    const bonus = [...allWords(letters, d.cols, d.rows, DICTS.full)].filter((w) => !targets.has(w)).sort();
     words.forEach((x) => usedCount.set(x.w, (usedCount.get(x.w) || 0) + 1));
     levels.push({ l: letters.join(''), w: words, b: bonus });
   }

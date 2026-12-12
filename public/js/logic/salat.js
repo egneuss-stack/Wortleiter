@@ -6,6 +6,8 @@ export const SALAT_STAGES = {
   leicht: { label: 'Leicht', cols: 3, rows: 4, lengths: [3, 5], words: 4, slots: true },
   mittel: { label: 'Mittel', cols: 4, rows: 5, lengths: [4, 6], words: 6, slots: true },
   schwer: { label: 'Schwer', cols: 5, rows: 6, lengths: [5, 8], words: 8, slots: false },
+  // Mega: nicht schwerer, aber deutlich größer
+  mega: { label: 'Mega', cols: 6, rows: 9, lengths: [4, 7], words: 12, slots: false, tall: true },
 };
 export const SALAT_HINT_FIRST = 10; // erster Buchstabe leuchtet
 export const SALAT_HINT_WORD = 25; // ganzes Wort aufdecken
