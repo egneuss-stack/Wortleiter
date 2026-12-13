@@ -1,7 +1,8 @@
 // Wird von scripts/build-sw.mjs erzeugt – nicht direkt bearbeiten.
-const VERSION = '5f60c994dcc7';
+const VERSION = '151dde4e592c';
 const ASSETS = [
   "./",
+  "./brueckenwort.json",
   "./css/style.css",
   "./fourgroups.json",
   "./icons/icon-192.png",
@@ -10,7 +11,10 @@ const ASSETS = [
   "./icons/icon.svg",
   "./index.html",
   "./js/app.js",
+  "./js/brueckenwort.js",
   "./js/fourgroups.js",
+  "./js/logic/blitz.js",
+  "./js/logic/bruecke.js",
   "./js/logic/economy.js",
   "./js/logic/generator.js",
   "./js/logic/groups.js",
@@ -23,6 +27,7 @@ const ASSETS = [
   "./js/schaetzma.js",
   "./js/storage.js",
   "./js/tutorial.js",
+  "./js/wortblitz.js",
   "./js/wortknacker.js",
   "./js/wortquiz.js",
   "./js/wortsalat.js",
@@ -38,6 +43,7 @@ const ASSETS = [
   "./words/base-5.json",
   "./words/puzzle-4.json",
   "./words/puzzle-5.json",
+  "./wortblitz.json",
   "./wortsalat.json"
 ];
 const CACHE = `wortleiter-${VERSION}`;

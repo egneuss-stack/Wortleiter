@@ -54,6 +54,16 @@
       <span class="game-text"><strong>Wortsalat</strong><span id="hub-ws-info">Wörter im Buchstabensalat</span></span>
       <span class="chev">›</span>
     </button>
+    <button class="game-card brueckenwort" id="btn-open-brueckenwort">
+      <span class="game-icon">🌉</span>
+      <span class="game-text"><strong>Brückenwort</strong><span id="hub-bw-info">Finde das Wort dazwischen</span></span>
+      <span class="chev">›</span>
+    </button>
+    <button class="game-card wortblitz" id="btn-open-wortblitz">
+      <span class="game-icon">⚡</span>
+      <span class="game-text"><strong>Wortblitz</strong><span id="hub-wb-info">Wörter gegen die Uhr</span></span>
+      <span class="chev">›</span>
+    </button>
     <p class="footnote">Spielekiste · frei &amp; werbefrei</p>
     <button class="install-btn" id="btn-install" hidden>📲 App installieren</button>
   </main>
@@ -212,6 +222,81 @@
       <button class="btn" id="fg-list">Rätsel-Liste</button>
       <button class="btn primary" id="fg-next">Nächstes Rätsel ›</button>
     </div>
+  </main>
+
+  <main id="view-bw" class="view" hidden>
+    <section class="card wq-intro">
+      <h2>🌉 Brückenwort</h2>
+      <p class="muted">Welches Wort passt dazwischen? Es bildet mit dem Wort davor und dem Wort danach je ein zusammengesetztes Wort – HAUS · <strong>TÜR</strong> · SCHLOSS.</p>
+    </section>
+    <section class="levels" id="bw-stages"></section>
+    <p class="footnote">Rätsel von Hand geschrieben – passt deine Antwort auch? Im Spiel über ⚑ melden.</p>
+  </main>
+
+  <main id="view-bwgame" class="view" hidden>
+    <div class="goal-bar">
+      <span class="tag" id="bw-label"></span>
+      <span class="muted" id="bw-counter"></span>
+    </div>
+    <section class="bw-puzzle" aria-live="polite">
+      <div class="bw-word" id="bw-left"></div>
+      <div class="bw-link">+</div>
+      <div class="bw-answer" id="bw-answer"></div>
+      <div class="bw-link">+</div>
+      <div class="bw-word" id="bw-right"></div>
+    </section>
+    <div class="bw-solution" id="bw-solution" hidden></div>
+    <div class="message" id="bw-message" role="status" aria-live="polite"></div>
+    <div class="actions" id="bw-actions">
+      <button class="btn small" id="bw-hint">💡 Buchstabe</button>
+      <button class="btn small" id="bw-solve">🔍 Lösung</button>
+    </div>
+    <div class="row" id="bw-after" hidden>
+      <button class="btn" id="bw-list">Rätsel-Liste</button>
+      <button class="btn primary" id="bw-next">Nächstes Rätsel ›</button>
+    </div>
+    <div class="keyboard" id="bw-keyboard" aria-label="Bildschirmtastatur"></div>
+    <p class="center"><button class="link-btn" id="bw-report">⚑ Melden</button></p>
+  </main>
+
+  <main id="view-wb" class="view" hidden>
+    <section class="card wq-intro">
+      <h2>⚡ Wortblitz</h2>
+      <p class="muted">Bilde aus den Buchstaben so viele Wörter wie möglich, bevor die Zeit abläuft. Lange Wörter bringen mehr Punkte.</p>
+    </section>
+    <section class="levels" id="wb-stages"></section>
+  </main>
+
+  <main id="view-wbgame" class="view" hidden>
+    <div class="goal-bar">
+      <span class="tag" id="wb-label"></span>
+      <span class="wb-time" id="wb-time"></span>
+    </div>
+    <div class="wb-timebar"><div id="wb-bar"></div></div>
+    <p class="wb-score" id="wb-score"></p>
+    <div class="wb-current empty" id="wb-current" aria-live="polite"></div>
+    <div class="wb-stage">
+      <div class="wb-tiles" id="wb-tiles"></div>
+      <div class="wb-pause" id="wb-pause" hidden><button class="btn primary" id="wb-pause-btn">▶ Weiter</button></div>
+    </div>
+    <div class="message" id="wb-message" role="status" aria-live="polite"></div>
+    <div class="wb-controls" id="wb-controls">
+      <div class="row">
+        <button class="btn small" id="wb-back">⌫</button>
+        <button class="btn small" id="wb-shuffle">🔀 Mischen</button>
+        <button class="btn small primary" id="wb-ok">✓ Prüfen</button>
+      </div>
+      <p class="center"><button class="link-btn" id="wb-stop">Runde beenden</button></p>
+    </div>
+    <div class="wb-after" id="wb-after" hidden>
+      <div class="row">
+        <button class="btn" id="wb-list">Liste</button>
+        <button class="btn" id="wb-retry">↻ Nochmal</button>
+        <button class="btn primary" id="wb-next">Weiter ›</button>
+      </div>
+    </div>
+    <div class="wb-found" id="wb-found"></div>
+    <section class="card wb-missed" id="wb-missed" hidden></section>
   </main>
 
   <main id="view-ws" class="view" hidden>

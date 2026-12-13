@@ -1,6 +1,6 @@
 # Spielekiste · Wortleiter
 
-Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Spiele: Wortleiter, Wortquiz, Wortknacker, Schätz-ma, 4 Groups und Wortsalat.
+Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Spiele: Wortleiter, Wortquiz, Wortknacker, Schätz-ma, 4 Groups, Wortsalat, Brückenwort und Wortblitz.
 
 ## Level
 - `public/levels.json`: 4 Stufen (Leicht, Normal, Mittel, Schwer) × 100 Level, steigend schwerer, plus 365 Tagesrätsel.
@@ -34,6 +34,17 @@ Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Spiele: Wortleiter, W
 - Gesuchte Wörter: handverlesene Nomen in `data/wortsalat/nomen.txt`.
 - `npm run build:salat` erzeugt `public/wortsalat.json` (je Stufe 50 Level, fester Zufalls-Seed): Wabenraster Leicht 3×4 / Mittel 4×5 / Schwer 5×6 / Mega 6×9 mit 4 / 6 / 8 / 12 gesuchten Wörtern (Mega: nicht schwerer, nur größer, Wörter mit 4–7 Buchstaben), die sich **überkreuzen** (gemeinsame Waben mit gleichem Buchstaben); freie Waben bekommen Füllbuchstaben. Buchstaben werden beim Finden nicht verbraucht. Bonuswort ist jedes gültige Wort aus `public/words/allowed-3…8.json` (auch gebeugte Formen) + Nomenliste, das sich im Raster wischen lässt. Die Level-Auswahl (Verwerfen zu wortreicher Raster) nutzt weiter nur die Grundformen, damit bestehende Level unverändert bleiben.
 - Medaille nach Tipps (0 Gold, 1 Silber, sonst Bronze); +1 🪙 je selbst gefundenem Wort, +3 bei Gold, Bonuswörter +1 (max. 5 pro Level). Tipps: Anfangsbuchstabe 10 🪙, Wort 25 🪙.
+
+
+## Brückenwort
+- Rätsel von Hand in `data/brueckenwort/{leicht,mittel,schwer}.txt` (je 40), Format `links | Lösung | rechts | Alternativen`; `(n)` markiert Fugen-Buchstaben (Sonne(n) | blume(n) | topf).
+- `npm run build:bruecke` prüft Längen (Leicht 3–5, Mittel 4–6, Schwer 3–8), doppelte Lösungen und dass Alternativen gleich lang sind (die Kästchen geben die Länge vor), und schreibt `public/brueckenwort.json`.
+- Unbegrenzt raten; Medaille nach Tipps (0 Gold, 1 Silber, sonst Bronze). Buchstabe aufdecken 5 🪙, Lösung zeigen 20 🪙 (Bronze, keine Münzen). +3 🪙 beim ersten Lösen, +2 bei Gold. Meldungen (Typ `bruecke`) erscheinen im Export.
+
+## Wortblitz
+- `npm run build:blitz` erzeugt `public/wortblitz.json`: je Stufe 30 Level aus den Buchstaben eines Nomens aus `data/wortsalat/nomen.txt` (Leicht 6 Buchstaben/120 s, Mittel 7/90 s, Schwer 8/75 s). Gültig ist jedes Wort aus `allowed-3…8` (Liste pro Level vorberechnet).
+- Punkte 3=1, 4=2, 5=4, 6=6, ab 7=10, +5 für ein Wort aus allen Buchstaben. Medaillengrenzen: 20/40/60 % der Punkte, die mit häufigen Wörtern (Grundformen) möglich sind, mit Obergrenzen je Stufe – erste Schätzung, nach Praxis nachjustieren.
+- Münzen nach Medaille (1/3/5), beim Wiederholen nur die Differenz. Die Uhr pausiert beim Verlassen der App, die Buchstaben werden dann verdeckt.
 
 ## Struktur
 - `public/js/logic/ladder.js`: reine Wortlogik (Zugprüfung, Graph mit Wildcard-Buckets, BFS, Tipp, Medaillen)

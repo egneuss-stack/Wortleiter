@@ -4,6 +4,8 @@ import { QUIZ_HINT_POSITION, QUIZ_HINT_WORD, QUIZ_BONUS_CLEAN } from './logic/qu
 import { KNACKER_HINT_COST, KNACKER_COINS, KNACKER_STAGES, SILVER_MAX } from './logic/knacker.js';
 import { SCHAETZ_COINS, SCHAETZ_HINT_COST } from './logic/schaetz.js';
 import { GROUP_COINS, GROUP_HINT_COST } from './logic/groups.js';
+import { BRUECKE_HINT_LETTER, BRUECKE_HINT_SOLVE, BRUECKE_COINS, BRUECKE_GOLD_BONUS } from './logic/bruecke.js';
+import { BLITZ_STAGES, BLITZ_COINS, BLITZ_FULL_BONUS } from './logic/blitz.js';
 import { SALAT_HINT_FIRST, SALAT_HINT_WORD, SALAT_BONUS_GOLD, SALAT_BONUS_MAX } from './logic/salat.js';
 
 const UP = (ch) => (ch === 'ß' ? 'ẞ' : ch.toUpperCase());
@@ -38,7 +40,7 @@ const medal = (m, t) => `<div class="demo-medal"><span class="medal-star medal-$
 export const TUTORIALS = {
   hub: () => [
     { icon: '🎲', title: 'Willkommen in der Spielekiste', html: '<p>Kleine Rätsel für zwischendurch – offline, werbefrei und kostenlos.</p>',
-      visual: '<div class="demo-games"><span>🪜<b>Wortleiter</b></span><span>🧩<b>Wortquiz</b></span><span>🔐<b>Wortknacker</b></span><span>🤔<b>Schätz-ma</b></span><span>🗂️<b>4 Groups</b></span><span>🥗<b>Wortsalat</b></span></div>' },
+      visual: '<div class="demo-games"><span>🪜<b>Wortleiter</b></span><span>🧩<b>Wortquiz</b></span><span>🔐<b>Wortknacker</b></span><span>🤔<b>Schätz-ma</b></span><span>🗂️<b>4 Groups</b></span><span>🥗<b>Wortsalat</b></span><span>🌉<b>Brückenwort</b></span><span>⚡<b>Wortblitz</b></span></div>' },
     { icon: '🪙', title: 'Münzen für alle Spiele', html: '<p>Beim Lösen sammelst du Münzen. Sie gelten in <strong>jedem</strong> Spiel – zum Beispiel für Tipps, wenn du festhängst.</p><p class="muted small">Tippe oben auf die Münzen, um zu sehen, wofür es welche gibt.</p>',
       visual: '<div class="demo-coin">🪙 <b>+5</b></div>' },
     { icon: '⭐', title: 'Sterne sammeln', html: '<p>Jedes Spiel hat Stufen mit vielen Rätseln. Für gelöste Rätsel gibt es Sterne oder Häkchen – je besser, desto mehr.</p>',
@@ -141,6 +143,29 @@ export const TUTORIALS = {
     { icon: '💡', title: 'Tipps', html: `<p>💡 <strong>Anfang</strong> für ${SALAT_HINT_FIRST} 🪙: Der erste Buchstabe eines Wortes leuchtet auf.</p><p>🔍 <strong>Wort</strong> für ${SALAT_HINT_WORD} 🪙: Ein ganzes Wort wird aufgedeckt.</p>`, visual: hexes('BAUM', 'h') },
     { icon: '🏅', title: 'Medaillen und Münzen', html: `<p>+1 🪙 für jedes selbst gefundene Wort, +${SALAT_BONUS_GOLD} 🪙 extra für Gold – beim ersten Lösen.</p>`,
       visual: `<div class="demo-medals col">${medal('gold', 'Gold – ohne Tipp')}${medal('silber', 'Silber – mit 1 Tipp')}${medal('bronze', 'Bronze – mit mehr Tipps')}</div>` },
+  ],
+  bw: () => [
+    { icon: '🌉', title: 'Brückenwort', html: '<p>Gesucht ist das Wort in der Mitte. Es bildet mit dem Wort davor <strong>und</strong> mit dem Wort danach je ein zusammengesetztes Wort.</p>',
+      visual: '<div class="demo-bridge"><b>HAUS</b> + ' + demoRow('___', 'eee') + ' + <b>SCHLOSS</b></div>' },
+    { icon: '✅', title: 'Gelöst!', html: '<p>HAUS + <strong>TÜR</strong> = Haustür, <strong>TÜR</strong> + SCHLOSS = Türschloss.</p><p class="muted small">Die Kästchen zeigen, wie viele Buchstaben das Wort hat.</p>',
+      visual: demoRow('tür', 'GGG') },
+    { icon: '🔗', title: 'Fugen-Buchstaben', html: '<p>Manchmal kommt beim Zusammensetzen ein Buchstabe dazu: Sonne<strong>n</strong>blume. Den musst du nicht eintippen – nur das Wort selbst.</p>',
+      visual: '<div class="demo-bridge"><b>SONNE</b> + ' + demoRow('blume', '') + ' + <b>TOPF</b></div>' },
+    { icon: '🤔', title: 'Auch richtig', html: '<p>Passt ein anderes Wort genauso, zählt es auch. Fehlt dir eine Lösung, die passen müsste? Über <strong>⚑ Melden</strong> kannst du sie vorschlagen.</p>' },
+    { icon: '💡', title: 'Tipps', html: `<p>💡 <strong>Buchstabe</strong> für ${BRUECKE_HINT_LETTER} 🪙 deckt einen Buchstaben auf.</p><p>🔍 <strong>Lösung</strong> für ${BRUECKE_HINT_SOLVE} 🪙 löst das Rätsel auf – dann Bronze ohne Münzen.</p>`, visual: demoRow('t__', 'Gee') },
+    { icon: '🏅', title: 'Medaillen und Münzen', html: `<p>Raten kostet nichts – probier ruhig! +${BRUECKE_COINS} 🪙 beim ersten Lösen, +${BRUECKE_GOLD_BONUS} 🪙 extra für Gold.</p>`,
+      visual: `<div class="demo-medals col">${medal('gold', 'Gold – ohne Tipp')}${medal('silber', 'Silber – mit 1 Tipp')}${medal('bronze', 'Bronze – mehr Tipps')}</div>` },
+  ],
+  wb: () => [
+    { icon: '⚡', title: 'Wortblitz', html: `<p>Bilde aus den Buchstaben <strong>so viele Wörter wie möglich</strong> – bevor die Zeit abläuft. Jeder Buchstabe darf pro Wort einmal benutzt werden.</p><p class="muted small">Leicht ${BLITZ_STAGES.leicht.letters} Buchstaben · Mittel ${BLITZ_STAGES.mittel.letters} · Schwer ${BLITZ_STAGES.schwer.letters}</p>`,
+      visual: '<div class="demo-wb"><span>H</span><span>A</span><span>N</span><span>T</span><span>E</span><span>L</span></div>' },
+    { icon: '👆', title: 'Tippen und prüfen', html: '<p>Tippe die Buchstaben nacheinander an und drücke <strong>✓ Prüfen</strong>. ⌫ nimmt den letzten zurück, 🔀 mischt neu.</p><p class="muted small">Es zählt jedes echte Wort ab 3 Buchstaben – auch Mehrzahl und Verbformen.</p>',
+      visual: '<div class="demo-wb"><span class="used">H</span><span class="used">A</span><span>N</span><span>T</span><span>E</span><span class="used">L</span></div><p class="demo-ok">HAL… → HALT</p>' },
+    { icon: '🔢', title: 'Punkte', html: `<p>Lange Wörter lohnen sich: 3 Buchstaben = 1, 4 = 2, 5 = 4, 6 = 6, ab 7 = 10 Punkte.</p><p>⚡ <strong>Volltreffer:</strong> Ein Wort aus allen Buchstaben bringt +${BLITZ_FULL_BONUS} extra.</p>`,
+      visual: '<p class="demo-ok">⚡ Volltreffer! HANTEL +11</p>' },
+    { icon: '🏅', title: 'Medaillen', html: `<p>Für Bronze, Silber und Gold brauchst du eine bestimmte Punktzahl – sie steht während der Runde oben. Münzen: Bronze ${BLITZ_COINS.bronze}, Silber ${BLITZ_COINS.silber}, Gold ${BLITZ_COINS.gold} 🪙.</p><p class="muted small">Du kannst jedes Level so oft spielen, wie du willst. Bei einer besseren Medaille gibt es die Differenz an Münzen.</p>`,
+      visual: `<div class="demo-medals col">${medal('gold', 'Gold')}${medal('silber', 'Silber')}${medal('bronze', 'Bronze')}</div>` },
+    { icon: '⏸', title: 'Pause', html: '<p>Verlässt du die App, hält die Uhr an – die Buchstaben werden so lange verdeckt. Nach der Runde siehst du, welche häufigen Wörter du verpasst hast.</p>' },
   ],
 };/**
  * Öffnet eine Anleitung zum Durchblättern im gemeinsamen Dialog.

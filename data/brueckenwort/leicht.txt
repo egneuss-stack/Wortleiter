@@ -1,0 +1,42 @@
+# links | Lösung | rechts | erlaubte Alternativen (Komma)
+# (x) = Fugen-Buchstabe: steht beim linken Wort bzw. bei der Lösung
+haus | tür | schloss
+apfel | saft | presse | wein
+fuß | ball | spiel
+tisch | bein | bruch
+turn | schuh | laden
+schnee | mann | schaft
+regen | bogen | schütze
+auto | bahn | hof
+sonne(n) | blume(n) | topf
+kinder | arzt | praxis
+wasser | fall | schirm
+kaffee | bohne(n) | suppe
+brief | marke(n) | name
+geburt(s) | tag | traum
+kopf | salat | schüssel
+mond | licht | schalter
+eis | berg | steiger
+post | karte(n) | spiel
+winter | jacke(n) | tasche | sport
+hund(e) | hütte(n) | käse
+milch | zahn | lücke
+feuer | werk | zeug
+bett | decke(n) | lampe
+zahn | rad | weg
+vogel | haus | meister
+fenster | brett | spiel
+blut | wurst | brot
+weihnacht(s) | baum | schule
+spiel | platz | regen
+sand | uhr | zeit
+glück(s) | spiel | zeug
+stern | bild | schirm
+honig | biene(n) | stich
+rot | wein | glas
+obst | korb | ball
+butter | brot | zeit
+reise | pass | wort
+tier | park | haus
+nacht | hemd | kragen
+luft | post | bote

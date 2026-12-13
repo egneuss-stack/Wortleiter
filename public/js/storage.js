@@ -112,6 +112,7 @@ export function reportsAsText(items) {
   const invalid = items.filter((i) => i.type === 'invalid');
   const clues = items.filter((i) => i.type === 'clue');
   const facts = items.filter((i) => i.type === 'schaetz');
+  const bridges = items.filter((i) => i.type === 'bruecke');
   const fmt = (i) => `${i.word}${i.note ? `  # ${i.note}` : ''}  # ${i.context || ''} ${i.at.slice(0, 10)}`;
   return [
     '# whitelist.txt – gültige Wörter, die fehlen',
@@ -125,6 +126,9 @@ export function reportsAsText(items) {
     '',
     '# Schätz-ma – gemeldete Fragen (data/schaetzma/)',
     ...facts.map((i) => `${i.reason || ''}: ${i.context || ''}${i.note ? `  # ${i.note}` : ''}  # ${i.at.slice(0, 10)}`),
+    '',
+    '# Brückenwort – gemeldete Rätsel (data/brueckenwort/)',
+    ...bridges.map((i) => `${i.reason || ''}: ${i.context || ''}${i.note ? `  # ${i.note}` : ''}  # ${i.at.slice(0, 10)}`),
     '',
   ].join('\n');
 }
