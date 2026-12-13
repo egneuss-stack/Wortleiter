@@ -79,6 +79,8 @@ body {
 .muted { color: var(--muted); margin: 0; }
 .small { font-size: .85rem; }
 .footnote { color: var(--muted); font-size: .72rem; text-align: center; margin-top: auto; opacity: .8; }
+.install-btn { align-self: center; margin: -4px 0 4px; padding: 4px 12px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--muted); font: 700 .72rem system-ui, sans-serif; cursor: pointer; }
+.install-btn[hidden] { display: none; }
 .view-title { margin: 4px 0; font-size: 1.5rem; }
 
 .card {

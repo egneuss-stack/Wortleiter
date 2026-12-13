@@ -25,6 +25,21 @@ let game = null; // { puzzle, ladder, selected, hints, gaveUp, done, replay, coi
 let currentView = 'hub';
 let currentStage = null;
 let currentGame = 'wl'; // 'wl' Wortleiter, 'wq' Wortquiz, 'wk' Wortknacker, 'sm' Schätz-ma, 'fg' 4 Groups
+// Installieren: Der Browser meldet per beforeinstallprompt, dass die App installierbar ist
+// (nicht in der bereits installierten App). Dann erscheint unten im Hub ein kleiner Knopf.
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  const b = document.getElementById('btn-install');
+  if (b) b.hidden = false;
+});
+window.addEventListener('appinstalled', () => {
+  installPrompt = null;
+  const b = document.getElementById('btn-install');
+  if (b) b.hidden = true;
+});
+
 const GAME_TITLE = { wl: 'Wortleiter', wq: 'Wortquiz', wk: 'Wortknacker', sm: 'Schätz-ma', fg: '4 Groups', ws: 'Wortsalat' };
 
 // ---------- Daten ----------
@@ -783,6 +798,14 @@ async function main() {
     store.saveProgress(progress);
     helpDialog();
   }
+  if (installPrompt) $('btn-install').hidden = false;
+  $('btn-install').addEventListener('click', async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice.catch(() => {});
+    installPrompt = null;
+    $('btn-install').hidden = true;
+  });
   if ('serviceWorker' in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
     let reloading = false;
