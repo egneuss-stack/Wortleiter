@@ -165,7 +165,7 @@ export const TUTORIALS = {
       visual: '<p class="demo-ok">⚡ Volltreffer! HANTEL +11</p>' },
     { icon: '🏅', title: 'Medaillen', html: `<p>Für Bronze, Silber und Gold brauchst du eine bestimmte Punktzahl – sie steht während der Runde oben. Münzen: Bronze ${BLITZ_COINS.bronze}, Silber ${BLITZ_COINS.silber}, Gold ${BLITZ_COINS.gold} 🪙.</p><p class="muted small">Du kannst jedes Level so oft spielen, wie du willst. Bei einer besseren Medaille gibt es die Differenz an Münzen.</p>`,
       visual: `<div class="demo-medals col">${medal('gold', 'Gold')}${medal('silber', 'Silber')}${medal('bronze', 'Bronze')}</div>` },
-    { icon: '⏸', title: 'Pause', html: '<p>Verlässt du die App, hält die Uhr an – die Buchstaben werden so lange verdeckt. Nach der Runde siehst du, welche häufigen Wörter du verpasst hast.</p>' },
+    { icon: '⏸', title: 'Pause', html: '<p>Die Uhr startet erst mit <strong>▶ Starten</strong>. Verlässt du die App, hält sie an – die Buchstaben werden so lange verdeckt.</p><p>Nach der Runde siehst du nur, <strong>wie viele</strong> Wörter es noch gibt. Mit 👁 <strong>Alle Lösungen zeigen</strong> siehst du sie alle – danach ist das Level aber nicht mehr spielbar.</p>' },
   ],
 };/**
  * Öffnet eine Anleitung zum Durchblättern im gemeinsamen Dialog.

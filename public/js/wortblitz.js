@@ -7,7 +7,6 @@ import {
 const STAGE_ICON = { leicht: '🌱', mittel: '🔥', schwer: '⚡' };
 const medalStar = (m) => (m ? `<span class="medal-star medal-${m}" title="${MEDALS[m].label}">★</span>` : '');
 const big = (w) => [...w].map(upper).join('');
-const RANK = { bronze: 1, silber: 2, gold: 3 };
 
 export function createWortblitz(ctx) {
   const { $, openDialog, store, updateCoins } = ctx;
@@ -39,7 +38,7 @@ export function createWortblitz(ctx) {
     box.replaceChildren();
     for (const [key, d] of Object.entries(BLITZ_STAGES)) {
       const results = prog().levels[key] || {};
-      const solved = Object.keys(results).length;
+      const solved = Object.values(results).filter((r) => r.medal).length;
       const pts = points(key);
       const card = document.createElement('button');
       card.className = `card level level-${key}`;
@@ -71,15 +70,15 @@ export function createWortblitz(ctx) {
       ${allGold ? '<p class="all-done">🎉 Überall Gold!</p>' : ''}`;
     const grid = $('level-grid');
     grid.replaceChildren();
-    const firstOpen = data.stages[stage].findIndex((_, i) => !results[i + 1]);
+    const firstOpen = data.stages[stage].findIndex((_, i) => !results[i + 1]?.medal && !results[i + 1]?.revealed);
     data.stages[stage].forEach((_, i) => {
       const n = i + 1;
       const r = results[n];
       const b = document.createElement('button');
-      b.className = `level-tile level-${stage}${r ? ` done medal-bg-${r.medal}` : ''}${i === firstOpen ? ' next' : ''}`;
+      b.className = `level-tile level-${stage}${r?.medal ? ` done medal-bg-${r.medal}` : ''}${i === firstOpen ? ' next' : ''}`;
       b.dataset.level = n;
-      b.setAttribute('aria-label', `Level ${n}${r ? `, ${MEDALS[r.medal].label}, ${r.score} Punkte` : ''}`);
-      b.innerHTML = `<span class="num">${n}</span>${r ? medalStar(r.medal) : '<span class="medal-star empty">★</span>'}`;
+      b.setAttribute('aria-label', `Level ${n}${r?.medal ? `, ${MEDALS[r.medal].label}` : ''}${r ? `, ${r.score} Punkte` : ''}${r?.revealed ? ', aufgedeckt' : ''}`);
+      b.innerHTML = `<span class="num">${n}</span>${r?.medal ? medalStar(r.medal) : '<span class="medal-star empty">★</span>'}${r ? `<span class="wb-tile-score">${r.score}${r.revealed ? ' 👁' : ''}</span>` : ''}`;
       grid.append(b);
     });
   }
@@ -94,12 +93,13 @@ export function createWortblitz(ctx) {
     if (!data.stages[stage]?.[n - 1]) return ctx.show('levels', { stage });
     if (game && !game.done && game.stage === stage && game.level === n) return resume(game);
     const lv = data.stages[stage][n - 1];
+    const r = result(stage, n);
     game = { v: 1, stage, level: n, letters: lv.l, picked: [], found: [], left: BLITZ_STAGES[stage].seconds * 1000, done: false, paused: false, started: false };
+    if (r?.revealed) Object.assign(game, { done: true, revealed: true, found: r.words || [] });
     persist();
     ctx.show('wbgame');
     setMessage('');
     render();
-    start();
   }
 
   function resume(saved) {
@@ -112,7 +112,7 @@ export function createWortblitz(ctx) {
   }
 
   function persist() {
-    const g = game && !game.done ? { ...game } : null;
+    const g = game && !game.done && game.started ? { ...game } : null;
     if (g) delete g._valid;
     ctx.progress().wbGame = g;
     store.saveProgress(ctx.progress());
@@ -179,37 +179,105 @@ export function createWortblitz(ctx) {
       b.disabled = game.done || game.paused || game.picked.includes(i);
       tiles.append(b);
     });
-    tiles.classList.toggle('covered', game.paused && !game.done);
-    $('wb-pause').hidden = !(game.paused && !game.done);
-    $('wb-pause-btn').textContent = game.started ? '▶ Weiter' : '▶ Los geht’s';
+    tiles.classList.toggle('covered', !game.done && (game.paused || !game.started));
+    $('wb-pause').hidden = !(game.paused && game.started && !game.done);
+    const ready = !game.started && !game.done;
+    $('wb-intro').hidden = !ready;
+    if (ready) renderIntro();
+    $('wb-result').hidden = !game.done || game.revealed;
+    $('wb-solutions').hidden = !game.revealed;
+    if (game.revealed) renderSolutions();
+    $('wb-score').hidden = ready || game.done;
+    $('wb-time').hidden = !!game.revealed;
+    document.querySelector('.wb-timebar').hidden = !!game.revealed;
+    $('view-wbgame').classList.toggle('wb-ready', ready);
+    $('view-wbgame').classList.toggle('wb-revealed', !!game.revealed);
 
     const cur = game.picked.map((i) => L[i]).join('');
     $('wb-current').textContent = cur ? big(cur) : '';
     $('wb-current').classList.toggle('empty', !cur);
 
+    $('wb-found').hidden = ready || game.revealed;
     $('wb-found').innerHTML = game.found.length
       ? [...game.found].reverse().map((w) => `<span class="wb-word${[...w].length === L.length ? ' full' : ''}">${big(w)} <small>+${scoreWord(w, lv.l)}</small></span>`).join('')
       : '<span class="muted small">Noch keine Wörter</span>';
 
-    $('wb-controls').hidden = game.done;
+    $('wb-controls').hidden = game.done || ready;
     $('wb-after').hidden = !game.done;
+    $('wb-retry').hidden = !!game.revealed;
     $('wb-next').hidden = game.level >= count(game.stage);
     $('wb-ok').disabled = game.picked.length < BLITZ_MIN || game.paused;
     $('wb-back').disabled = !game.picked.length || game.paused;
     $('wb-shuffle').disabled = game.paused || game.done;
-    $('wb-missed').hidden = !game.done;
-    if (game.done) renderMissed();
   }
 
-  function renderMissed() {
+  const isFull = (w, lv) => [...w].length === [...lv.l].length;
+  const wordChips = (words, lv) => words.map((w) => `<span class="wb-word${isFull(w, lv) ? ' full' : ''}">${big(w)}</span>`).join('');
+  const revealBtn = '<button class="link-btn" data-act="reveal">👁 Alle Lösungen zeigen</button>';
+
+  function renderIntro() {
+    const d = BLITZ_STAGES[game.stage];
+    const lv = level();
+    const r = result(game.stage, game.level);
+    $('wb-intro').innerHTML = r
+      ? `<p class="wb-best">🏆 Bestleistung: <strong>${r.score} Punkte</strong>${r.medal ? ` · ${medalStar(r.medal)} ${MEDALS[r.medal].label}` : ''} · ${(r.words || []).length} ${(r.words || []).length === 1 ? 'Wort' : 'Wörter'}</p>
+         ${r.words?.length ? `<div class="wb-found">${wordChips(r.words, lv)}</div>` : ''}
+         <p class="muted small">Medaillen: ${['bronze', 'silber', 'gold'].map((m) => `${medalStar(m)} ${lv.t[m]}`).join(' · ')}</p>
+         <button class="btn primary" data-act="start">▶ Starten</button>
+         <p class="center">${revealBtn}</p>`
+      : `<p class="wb-best">${d.letters} Buchstaben · ${d.seconds} Sekunden</p>
+         <p class="muted small">Medaillen: ${['bronze', 'silber', 'gold'].map((m) => `${medalStar(m)} ${lv.t[m]}`).join(' · ')} Punkte</p>
+         <button class="btn primary" data-act="start">▶ Starten</button>`;
+  }
+
+  function renderResult(sc, medal, coins, prev) {
     const lv = level();
     const found = new Set(game.found);
-    const common = lv.c.map((i) => lv.w[i]).filter((w) => !found.has(w));
-    const rare = lv.w.filter((w) => !found.has(w)).length - common.length;
-    const fullHit = found.has(lv.full) ? '' : `<p class="muted small">Volltreffer wäre gewesen: <strong>${big(lv.full)}</strong></p>`;
-    $('wb-missed').innerHTML = `<h3>Verpasst</h3>${fullHit}
-      ${common.length ? `<p class="wb-missed-list">${common.map(big).join(' · ')}</p>` : '<p class="muted small">Alle häufigen Wörter gefunden! 🎉</p>'}
-      ${rare > 0 ? `<p class="muted small">+ ${rare} seltene Wörter</p>` : ''}`;
+    const common = lv.c.map((i) => lv.w[i]).filter((w) => !found.has(w)).length;
+    const rare = lv.w.filter((w) => !found.has(w)).length - common;
+    const record = !prev || sc > prev.score;
+    const why = game.left > 0 ? '🏁 Runde beendet' : '⏱ Zeit um!';
+    $('wb-result').innerHTML = `
+      <p class="wb-why">${why}</p>
+      ${medal ? `<div class="medal-big medal-${medal}">★<span>${MEDALS[medal].label}</span></div>` : `<p class="wb-nomedal">Keine Medaille – Bronze ab ${lv.t.bronze} Punkten</p>`}
+      <p class="wb-res-score"><strong>${sc}</strong> ${sc === 1 ? 'Punkt' : 'Punkte'} · ${game.found.length} ${game.found.length === 1 ? 'Wort' : 'Wörter'}${coins ? ` · <span class="chip gold">+${coins} 🪙</span>` : ''}</p>
+      <p class="small">${record ? (prev ? '🎉 Neuer Rekord!' : '') : `🏆 Bestleistung: ${prev.score} Punkte`}</p>
+      <p class="muted small">${game.found.some((w) => isFull(w, lv)) ? '⚡ Volltreffer gefunden!' : 'Volltreffer noch nicht gefunden.'}
+        Es gibt noch ${common} häufige und ${rare} seltene Wörter.</p>
+      <p class="center">${revealBtn}</p>`;
+  }
+
+  function renderSolutions() {
+    const lv = level();
+    const mine = new Set(game.found);
+    const common = lv.c.map((i) => lv.w[i]);
+    const rare = lv.w.filter((w) => !common.includes(w));
+    const chip = (w) => `<span class="wb-word${mine.has(w) ? ' mine' : ''}${isFull(w, lv) ? ' full' : ''}">${big(w)}</span>`;
+    const r = result(game.stage, game.level);
+    $('wb-solutions').innerHTML = `
+      <h3>👁 Alle Lösungen</h3>
+      <p class="muted small">${r?.medal ? `${medalStar(r.medal)} ${MEDALS[r.medal].label} · ` : ''}Bestleistung ${r?.score ?? 0} Punkte · farbig = von dir gefunden</p>
+      <div class="wb-found">${common.map(chip).join('')}</div>
+      ${rare.length ? `<p class="muted small">Seltene Wörter</p><div class="wb-found wb-rare">${rare.map(chip).join('')}</div>` : ''}`;
+  }
+
+  function reveal() {
+    openDialog(`
+      <h2>Alle Lösungen zeigen?</h2>
+      <p>Du siehst alle möglichen Wörter – danach kannst du <strong>dieses Level nicht mehr spielen</strong>.</p>
+      <p class="muted small">Deine Medaille und Bestleistung bleiben erhalten.</p>
+      <div class="row"><button class="btn" value="no">Abbrechen</button><button class="btn primary" value="yes">Lösungen zeigen</button></div>`,
+    (v) => {
+      if (v !== 'yes') return;
+      const st = (prog().levels[game.stage] ||= {});
+      const r = (st[game.level] ||= { medal: null, score: 0, words: [] });
+      r.revealed = true;
+      stopTimer();
+      Object.assign(game, { done: true, revealed: true, started: true, paused: false, picked: [], found: r.words || [] });
+      persist();
+      setMessage('');
+      render();
+    });
   }
 
   function setMessage(text, kind = '') {
@@ -272,23 +340,22 @@ export function createWortblitz(ctx) {
     const sc = score();
     const medal = blitzMedal(sc, lv.t);
     const prev = result(game.stage, game.level);
-    let coins = 0;
-    if (medal) {
-      coins = blitzCoins(medal, prev?.medal);
-      if (!prev || RANK[medal] > RANK[prev.medal] || (medal === prev.medal && sc > prev.score)) {
-        (prog().levels[game.stage] ||= {})[game.level] = { medal, score: Math.max(sc, prev?.medal === medal ? prev.score : 0) };
-      }
-      ctx.progress().coins += coins;
+    const coins = medal ? blitzCoins(medal, prev?.medal) : 0;
+    if (!prev || sc > prev.score) {
+      (prog().levels[game.stage] ||= {})[game.level] = { medal, score: sc, words: [...game.found] };
     }
+    ctx.progress().coins += coins;
     store.recordHistory(ctx.progress(), { id: `wb-${game.stage}-${game.level}`, game: 'wortblitz', stage: game.stage, level: game.level, score: sc, medal });
     persist();
     if (coins) updateCoins(coins);
-    const best = prev && (!medal || RANK[prev.medal] > RANK[medal]) ? ` · Bestes bisher: ${MEDALS[prev.medal].label}` : '';
-    const why = game.left > 0 ? '🏁 Runde beendet' : '⏱ Zeit um';
-    setMessage(medal
-      ? `${why} – ${sc} Punkte · ${MEDALS[medal].label}${coins ? ` · +${coins} 🪙` : ''}${best}`
-      : `${why} – ${sc} Punkte. Für Bronze brauchst du ${lv.t.bronze}.${best}`, medal ? 'success' : '');
+    setMessage('');
+    renderResult(sc, medal, coins, prev);
     render();
+    // Kurz sperren, damit ein Tipp kurz vor Zeitablauf nicht gleich weiterschaltet
+    const btns = $('wb-after').querySelectorAll('button');
+    btns.forEach((b) => { b.disabled = true; });
+    setTimeout(() => btns.forEach((b) => { b.disabled = false; }), 1500);
+    $('wb-result').scrollIntoView({ block: 'nearest' });
   }
 
   function quitEarly() {
@@ -303,7 +370,7 @@ export function createWortblitz(ctx) {
 
   function keydown(e) {
     if (!game || game.done) return;
-    if (game.paused) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); start(); } return; }
+    if (game.paused || !game.started) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); start(); } return; }
     if (e.key === 'Enter') { e.preventDefault(); return submit(); }
     if (e.key === 'Backspace') return back();
     const ch = e.key.toLowerCase();
@@ -323,6 +390,11 @@ export function createWortblitz(ctx) {
     $('wb-shuffle').addEventListener('click', shuffleLetters);
     $('wb-stop').addEventListener('click', quitEarly);
     $('wb-pause-btn').addEventListener('click', start);
+    $('view-wbgame').addEventListener('click', (e) => {
+      const a = e.target.closest('[data-act]')?.dataset.act;
+      if (a === 'start') start();
+      if (a === 'reveal') reveal();
+    });
     $('wb-retry').addEventListener('click', () => play(game.stage, game.level));
     $('wb-list').addEventListener('click', () => ctx.show('levels', { stage: game.stage }));
     $('wb-next').addEventListener('click', () => play(game.stage, game.level + 1));

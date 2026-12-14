@@ -44,7 +44,8 @@ Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Spiele: Wortleiter, W
 ## Wortblitz
 - `npm run build:blitz` erzeugt `public/wortblitz.json`: je Stufe 30 Level aus den Buchstaben eines Nomens aus `data/wortsalat/nomen.txt` (Leicht 6 Buchstaben/120 s, Mittel 7/90 s, Schwer 8/75 s). Gültig ist jedes Wort aus `allowed-3…8` (Liste pro Level vorberechnet).
 - Punkte 3=1, 4=2, 5=4, 6=6, ab 7=10, +5 für ein Wort aus allen Buchstaben. Medaillengrenzen: 20/40/60 % der Punkte, die mit häufigen Wörtern (Grundformen) möglich sind, mit Obergrenzen je Stufe – erste Schätzung, nach Praxis nachjustieren.
-- Münzen nach Medaille (1/3/5), beim Wiederholen nur die Differenz. Die Uhr pausiert beim Verlassen der App, die Buchstaben werden dann verdeckt.
+- Münzen nach Medaille (1/3/5), beim Wiederholen nur die Differenz. Gespeichert wird die beste Runde (Punkte, Medaille, Wörter) – auf dem Startbildschirm und klein auf der Level-Kachel. Die Uhr startet erst mit ▶ Starten und pausiert beim Verlassen der App (Buchstaben verdeckt).
+- Nach der Runde nur die Anzahl der übrigen Wörter. „👁 Alle Lösungen zeigen“ deckt alle Wörter auf und sperrt das Level dauerhaft (Medaille bleibt). Nach Rundenende sind die Knöpfe 1,5 s gesperrt.
 
 ## Struktur
 - `public/js/logic/ladder.js`: reine Wortlogik (Zugprüfung, Graph mit Wildcard-Buckets, BFS, Tipp, Medaillen)

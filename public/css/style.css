@@ -595,14 +595,25 @@ button, .key, .tile, .card { touch-action: manipulation; -webkit-tap-highlight-c
 .wb-tile.used { opacity: .25; box-shadow: none; }
 .wb-tiles.covered .wb-tile { color: transparent; background: var(--surface-2); box-shadow: none; }
 .wb-pause { position: absolute; inset: 0; display: grid; place-items: center; }
-.wb-pause[hidden], .wb-controls[hidden], .wb-after[hidden], .wb-missed[hidden] { display: none; }
+.wb-pause[hidden], .wb-controls[hidden], .wb-after[hidden], .wb-intro[hidden], .wb-result[hidden], .wb-solutions[hidden], .wb-found[hidden], .wb-score[hidden] { display: none; }
+.wb-intro, .wb-result, .wb-solutions { text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; margin-bottom: 8px; }
+.wb-intro .btn.primary { min-width: 60%; }
+.wb-intro p, .wb-result p, .wb-solutions p { margin: 0; }
+.wb-best { font-size: 1.05rem; }
+.wb-why { font-weight: 800; font-size: 1.1rem; }
+.wb-nomedal { color: var(--muted); font-weight: 700; }
+.wb-res-score strong { font-size: 1.6rem; }
+.wb-solutions h3 { margin: 0; }
+.wb-word.mine { background: var(--match); border-color: var(--match); color: #fff; }
+.wb-word.mine.full { background: linear-gradient(135deg, #ffd23d, #ff9a00); color: #4a2c00; }
+.wb-rare .wb-word { font-size: .78rem; padding: 2px 8px; opacity: .85; }
+.wb-tile-score { font-size: .7rem; font-weight: 800; opacity: .85; line-height: 1; }
+#view-wbgame.wb-ready .wb-stage, #view-wbgame.wb-revealed .wb-stage, #view-wbgame.wb-revealed .wb-current { display: none; }
 .wb-controls .row .btn, .wb-after .row .btn { flex: 1; }
 .wb-found { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 8px 0; }
 .wb-word { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; font-weight: 700; font-size: .9rem; animation: sm-in .25s ease-out; }
 .wb-word small { color: var(--match); font-weight: 800; }
 .wb-word.full { border-color: #ffb020; background: linear-gradient(135deg, #fff3c4, #ffe08a); color: #4a2c00; }
-.wb-missed h3 { margin: 0 0 6px; font-size: 1rem; }
-.wb-missed-list { font-weight: 700; line-height: 1.6; word-spacing: .1em; margin: 4px 0; }
 .demo-wb { display: flex; gap: 5px; justify-content: center; }
 .demo-wb span { width: 34px; height: 40px; border-radius: 9px; background: var(--accent-grad); color: #fff; display: grid; place-items: center; font-weight: 800; }
 .demo-wb span.used { opacity: .25; }
@@ -617,3 +628,4 @@ button, .key, .tile, .card { touch-action: manipulation; -webkit-tap-highlight-c
 #wb-shuffle { background: linear-gradient(135deg, #5fb8ff, #2f7dff); color: #fff; border: 0; }
 #wb-ok { background: var(--violet-grad); color: #fff; border: 0; }
 .wb-controls .btn:disabled { opacity: .45; }
+.wb-timebar[hidden], .wb-time[hidden] { display: none; }
