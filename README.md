@@ -1,6 +1,6 @@
 # Spielekiste · Wortleiter
 
-Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Spiele: Wortleiter, Wortquiz, Wortknacker, Schätz-ma, 4 Groups, Wortsalat, Brückenwort, Wortblitz, Clever-Rechnen und Farbecho. Die Startseite ist ein App-Raster (3 pro Reihe, roter Punkt = laufende Runde).
+Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Spiele: Wortleiter, Wortquiz, Wortknacker, Schätz-ma, 4 Groups, Wortsalat, Brückenwort, Wortblitz, Clever-Rechnen, Farbecho und Kofferpacken. Die Startseite ist ein App-Raster (3 pro Reihe, roter Punkt = laufende Runde).
 
 ## Level
 - `public/levels.json`: 4 Stufen (Leicht, Normal, Mittel, Schwer) × 100 Level, steigend schwerer, plus 365 Tagesrätsel.
@@ -56,6 +56,10 @@ Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Spiele: Wortleiter, W
 - Merkspiel: Folge nachtippen, +1 Feld pro Runde, etwas schneller. Leicht 4 / Mittel 6 / Schwer 9 Felder, eigener Rekord je Stufe; +1 🪙 je Feld über dem alten Rekord. Medaillen Leicht 5/8/12, Mittel 4/7/10, Schwer 4/6/9.
 - Töne per WebAudio (🔊/🔇 gespeichert), Symbole auf den Feldern für Farbenblinde. Beim Verlassen pausiert die Runde und zeigt die Folge danach erneut.
 
+## Kofferpacken
+- „Ich packe meinen Koffer“: App und Spieler packen abwechselnd ein Teil ein; vorher wird der ganze Koffer in Reihenfolge angetippt. Das neue Teil der App ist 2 s zu sehen (Sprechblase + Kachel leuchtet), optional vorgelesen (Web Speech, nur mit deutscher Stimme).
+- Gegenstände in `logic/koffer.js`: Leicht 12, Mittel 20, Schwer 30 (mit ähnlichen Teilen: Schuhe, Brillen, Taschen). Jedes Teil nur einmal. Punkte = Teile im Koffer nach dem letzten eigenen Zug; Rekord je Stufe, +1 🪙 je Teil darüber. Medaillen Leicht 5/8/10, Mittel 6/9/13, Schwer 5/8/11.
+
 ## Struktur
 - `public/js/logic/ladder.js`: reine Wortlogik (Zugprüfung, Graph mit Wildcard-Buckets, BFS, Tipp, Medaillen)
 - `public/js/logic/generator.js`: Rätsel-Generator, Schwierigkeitsstufen, Sortierung, Tagesrätsel-Index
@@ -66,7 +70,7 @@ Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Spiele: Wortleiter, W
 - `public/js/schaetzma.js` + `logic/schaetz.js`: Schätz-ma
 - `public/js/fourgroups.js` + `logic/groups.js`: 4 Groups
 - `public/js/wortsalat.js` + `logic/salat.js`: Wortsalat
-- `public/js/brueckenwort.js`, `wortblitz.js`, `cleverrechnen.js`, `farbecho.js` + `logic/bruecke.js`, `blitz.js`, `rechnen.js`, `echo.js`
+- `public/js/brueckenwort.js`, `wortblitz.js`, `cleverrechnen.js`, `farbecho.js`, `kofferpacken.js` + `logic/bruecke.js`, `blitz.js`, `rechnen.js`, `echo.js`, `koffer.js`
 - `public/js/tutorial.js`: Anleitungen zum Durchblättern (?-Knopf, beim ersten Öffnen eines Spiels automatisch)
 - `public/js/logic/economy.js`: Münzen, Bonus, Teilen-Text, Statistik
 - `scripts/`: Build der Wortlisten, Level (`generate-levels.mjs`) und des Service Workers

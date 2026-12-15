@@ -64,6 +64,10 @@
         <span class="app-icon farbecho">🎨<i class="app-dot" id="dot-fe" hidden></i></span>
         <span class="app-name">Farbecho</span>
       </button>
+      <button class="app-tile" id="btn-open-kofferpacken">
+        <span class="app-icon kofferpacken">🧳<i class="app-dot" id="dot-kp" hidden></i></span>
+        <span class="app-name">Kofferpacken</span>
+      </button>
     </div>
     <p class="footnote">Spielekiste · frei &amp; werbefrei</p>
     <button class="install-btn" id="btn-install" hidden>📲 App installieren</button>
@@ -364,6 +368,32 @@
     <div class="row" id="fe-after" hidden>
       <button class="btn" id="fe-list">Stufen</button>
       <button class="btn primary" id="fe-retry">↻ Nochmal</button>
+    </div>
+  </main>
+
+  <main id="view-kp" class="view" hidden>
+    <section class="card wq-intro">
+      <h2>🧳 Kofferpacken</h2>
+      <p class="muted">„Ich packe meinen Koffer und nehme mit …“ – du und die App packt abwechselnd ein Teil ein. Vorher muss der ganze Koffer in der richtigen Reihenfolge wiederholt werden.</p>
+    </section>
+    <section class="levels" id="kp-stages"></section>
+    <p class="center"><button class="link-btn" id="kp-sound-toggle">🔊 Vorlesen an</button></p>
+  </main>
+
+  <main id="view-kpgame" class="view" hidden>
+    <div class="goal-bar">
+      <span class="tag" id="kp-label"></span>
+      <button class="link-btn" id="kp-sound" aria-label="Vorlesen an/aus">🔊</button>
+    </div>
+    <section class="kp-bubble" id="kp-bubble" aria-live="polite"></section>
+    <p class="center" id="kp-start-wrap"><button class="btn primary" id="kp-start">▶ Los geht’s</button></p>
+    <div class="kp-case" id="kp-case" aria-label="Koffer"></div>
+    <p class="fe-score" id="kp-score"></p>
+    <div class="kp-grid" id="kp-grid"></div>
+    <div class="message" id="kp-message" role="status" aria-live="polite"></div>
+    <div class="row" id="kp-after" hidden>
+      <button class="btn" id="kp-list">Stufen</button>
+      <button class="btn primary" id="kp-retry">↻ Nochmal</button>
     </div>
   </main>
 

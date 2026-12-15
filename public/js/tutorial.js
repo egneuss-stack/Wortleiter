@@ -8,6 +8,7 @@ import { BRUECKE_HINT_LETTER, BRUECKE_HINT_SOLVE, BRUECKE_COINS, BRUECKE_GOLD_BO
 import { BLITZ_STAGES, BLITZ_COINS, BLITZ_FULL_BONUS } from './logic/blitz.js';
 import { RECHNEN_COINS, RECHNEN_HINT_COST, RECHNEN_SILBER, RECHNEN_BRONZE } from './logic/rechnen.js';
 import { ECHO_STAGES } from './logic/echo.js';
+import { KOFFER_STAGES } from './logic/koffer.js';
 import { SALAT_HINT_FIRST, SALAT_HINT_WORD, SALAT_BONUS_GOLD, SALAT_BONUS_MAX } from './logic/salat.js';
 
 const UP = (ch) => (ch === 'ß' ? 'ẞ' : ch.toUpperCase());
@@ -42,7 +43,7 @@ const medal = (m, t) => `<div class="demo-medal"><span class="medal-star medal-$
 export const TUTORIALS = {
   hub: () => [
     { icon: '🎲', title: 'Willkommen in der Spielekiste', html: '<p>Kleine Rätsel für zwischendurch – offline, werbefrei und kostenlos.</p>',
-      visual: '<div class="demo-games"><span>🪜<b>Wortleiter</b></span><span>🧩<b>Wortquiz</b></span><span>🔐<b>Wortknacker</b></span><span>🤔<b>Schätz-ma</b></span><span>🗂️<b>4 Groups</b></span><span>🥗<b>Wortsalat</b></span><span>🌉<b>Brückenwort</b></span><span>⚡<b>Wortblitz</b></span><span>🧮<b>Clever-Rechnen</b></span><span>🎨<b>Farbecho</b></span></div>' },
+      visual: '<div class="demo-games"><span>🪜<b>Wortleiter</b></span><span>🧩<b>Wortquiz</b></span><span>🔐<b>Wortknacker</b></span><span>🤔<b>Schätz-ma</b></span><span>🗂️<b>4 Groups</b></span><span>🥗<b>Wortsalat</b></span><span>🌉<b>Brückenwort</b></span><span>⚡<b>Wortblitz</b></span><span>🧮<b>Clever-Rechnen</b></span><span>🎨<b>Farbecho</b></span><span>🧳<b>Kofferpacken</b></span></div>' },
     { icon: '🪙', title: 'Münzen für alle Spiele', html: '<p>Beim Lösen sammelst du Münzen. Sie gelten in <strong>jedem</strong> Spiel – zum Beispiel für Tipps, wenn du festhängst.</p><p class="muted small">Tippe oben auf die Münzen, um zu sehen, wofür es welche gibt.</p>',
       visual: '<div class="demo-coin">🪙 <b>+5</b></div>' },
     { icon: '⭐', title: 'Sterne sammeln', html: '<p>Jedes Spiel hat Stufen mit vielen Rätseln. Für gelöste Rätsel gibt es Sterne oder Häkchen – je besser, desto mehr.</p>',
@@ -188,6 +189,15 @@ export const TUTORIALS = {
     { icon: '🔊', title: 'Töne', html: '<p>Jedes Feld hat einen eigenen Ton – das hilft beim Merken. Mit 🔊 / 🔇 schaltest du sie an oder aus.</p><p class="muted small">Die Symbole auf den Feldern helfen, wenn Farben schwer zu unterscheiden sind.</p>' },
     { icon: '🏅', title: 'Rekorde und Münzen', html: `<p>Jede Stufe hat ihren eigenen Rekord. Für jedes Feld über deinem alten Rekord gibt es +1 🪙.</p><p class="muted small">Leicht ${ECHO_STAGES.leicht.fields} Felder · Mittel ${ECHO_STAGES.mittel.fields} · Schwer ${ECHO_STAGES.schwer.fields}</p>`,
       visual: `<div class="demo-medals col">${['gold', 'silber', 'bronze'].map((m) => medal(m, `Leicht ab ${ECHO_STAGES.leicht.medals[m]} Feldern`)).join('')}</div>` },
+  ],
+  kp: () => [
+    { icon: '🧳', title: 'Kofferpacken', html: '<p>„Ich packe meinen Koffer und nehme mit …“ – du und die App packt <strong>abwechselnd</strong> ein Teil ein.</p><p>Die App fängt an. Ihr neues Teil siehst du nur kurz – merk es dir!</p>',
+      visual: '<div class="demo-kp"><span>👕</span><span>🧦</span><span>🧸</span><span class="q">?</span></div>' },
+    { icon: '🔁', title: 'Erst wiederholen …', html: '<p>Bevor du etwas einpackst, tippst du den <strong>ganzen Koffer</strong> in der richtigen Reihenfolge an – vom ersten bis zum letzten Teil.</p>',
+      visual: '<p class="demo-ok">👕 → 🧦 → 🧸 ✓</p>' },
+    { icon: '➕', title: '… dann einpacken', html: '<p>Danach packst du selbst ein neues Teil dazu. Dann wiederholt die App alles und legt wieder eins drauf.</p><p class="muted small">Jedes Teil passt nur einmal in den Koffer.</p>' },
+    { icon: '🏅', title: 'Rekorde und Münzen', html: `<p>Beim ersten Fehler ist Schluss. Deine Punkte: wie viele Teile im Koffer sind. Für jedes Teil über deinem alten Rekord gibt es +1 🪙.</p><p class="muted small">Leicht ${KOFFER_STAGES.leicht.items} Gegenstände · Mittel ${KOFFER_STAGES.mittel.items} · Schwer ${KOFFER_STAGES.schwer.items} (mit ähnlichen Teilen). 🔊 liest vor, was die App einpackt.</p>`,
+      visual: `<div class="demo-medals col">${['gold', 'silber', 'bronze'].map((m) => medal(m, `Leicht ab ${KOFFER_STAGES.leicht.medals[m]} Teilen`)).join('')}</div>` },
   ],
 };
 

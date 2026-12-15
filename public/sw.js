@@ -1,5 +1,5 @@
 // Wird von scripts/build-sw.mjs erzeugt – nicht direkt bearbeiten.
-const VERSION = 'b406fd6cbd52';
+const VERSION = '7ddfdcbe59f5';
 const ASSETS = [
   "./",
   "./brueckenwort.json",
@@ -15,6 +15,7 @@ const ASSETS = [
   "./js/cleverrechnen.js",
   "./js/farbecho.js",
   "./js/fourgroups.js",
+  "./js/kofferpacken.js",
   "./js/logic/blitz.js",
   "./js/logic/bruecke.js",
   "./js/logic/echo.js",
@@ -22,6 +23,7 @@ const ASSETS = [
   "./js/logic/generator.js",
   "./js/logic/groups.js",
   "./js/logic/knacker.js",
+  "./js/logic/koffer.js",
   "./js/logic/ladder.js",
   "./js/logic/meaning.js",
   "./js/logic/quiz.js",

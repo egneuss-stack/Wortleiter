@@ -15,6 +15,7 @@ import { createBrueckenwort } from './brueckenwort.js';
 import { createWortblitz } from './wortblitz.js';
 import { createCleverRechnen } from './cleverrechnen.js';
 import { createFarbecho } from './farbecho.js';
+import { createKofferpacken } from './kofferpacken.js';
 import { openTutorial, TUTORIALS } from './tutorial.js';
 
 const $ = (id) => document.getElementById(id);
@@ -44,7 +45,7 @@ window.addEventListener('appinstalled', () => {
   if (b) b.hidden = true;
 });
 
-const GAME_TITLE = { wl: 'Wortleiter', wq: 'Wortquiz', wk: 'Wortknacker', sm: 'Schätz-ma', fg: '4 Groups', ws: 'Wortsalat', bw: 'Brückenwort', wb: 'Wortblitz', cr: 'Clever-Rechnen', fe: 'Farbecho' };
+const GAME_TITLE = { wl: 'Wortleiter', wq: 'Wortquiz', wk: 'Wortknacker', sm: 'Schätz-ma', fg: '4 Groups', ws: 'Wortsalat', bw: 'Brückenwort', wb: 'Wortblitz', cr: 'Clever-Rechnen', fe: 'Farbecho', kp: 'Kofferpacken' };
 
 // ---------- Daten ----------
 async function loadJSON(path) {
@@ -76,7 +77,7 @@ function medalStar(m, cls = '') {
 }
 
 // ---------- Navigation ----------
-const VIEWS = ['hub', 'wl', 'levels', 'game', 'stats', 'wq', 'wqgame', 'wk', 'wkgame', 'sm', 'smgame', 'fg', 'fggame', 'ws', 'wsgame', 'bw', 'bwgame', 'wb', 'wbgame', 'cr', 'crgame', 'fe', 'fegame'];
+const VIEWS = ['hub', 'wl', 'levels', 'game', 'stats', 'wq', 'wqgame', 'wk', 'wkgame', 'sm', 'smgame', 'fg', 'fggame', 'ws', 'wsgame', 'bw', 'bwgame', 'wb', 'wbgame', 'cr', 'crgame', 'fe', 'fegame', 'kp', 'kpgame'];
 // Spiele mit eigenem Modul: Kürzel → Instanz (wird unten gefüllt)
 const MODS = {};
 
@@ -93,8 +94,10 @@ function show(view, opts = {}) {
   if (view === 'wb' || view === 'wbgame') currentGame = 'wb';
   if (view === 'cr' || view === 'crgame') currentGame = 'cr';
   if (view === 'fe' || view === 'fegame') currentGame = 'fe';
+  if (view === 'kp' || view === 'kpgame') currentGame = 'kp';
   if (view !== 'wbgame') wb.pause();
   if (view !== 'fegame') fe.pause();
+  if (view !== 'kpgame') kp.pause();
   for (const v of VIEWS) $(`view-${v}`).hidden = view !== v;
   $('btn-back').hidden = view === 'hub';
   $('app-title').textContent = view === 'hub' ? 'Spielekiste' : GAME_TITLE[currentGame];
@@ -115,6 +118,7 @@ function show(view, opts = {}) {
   if (view === 'wb') { wb.renderOverview(); firstVisit('wb'); }
   if (view === 'cr') { cr.renderOverview(); firstVisit('cr'); }
   if (view === 'fe') { fe.renderOverview(); firstVisit('fe'); }
+  if (view === 'kp') { kp.renderOverview(); firstVisit('kp'); }
   window.scrollTo(0, 0);
 }
 
@@ -132,6 +136,7 @@ function goBack() {
   if (currentView === 'wbgame') return show('levels', { stage: wb.game?.stage || currentStage });
   if (currentView === 'crgame') return show('levels', { stage: cr.game?.stage || currentStage });
   if (currentView === 'fegame') return show('fe');
+  if (currentView === 'kpgame') return show('kp');
   if (currentView === 'levels') return show(currentGame);
   show(currentView === 'stats' ? 'wl' : 'hub');
 }
@@ -143,7 +148,7 @@ function renderHub() {
   const dots = {
     wl: busy(progress.game) && progress.game.puzzle?.v === 2, wq: busy(progress.wqGame), wk: busy(progress.wkGame),
     sm: busy(progress.smGame), fg: busy(progress.fgGame), ws: busy(progress.wsGame), bw: busy(progress.bwGame),
-    wb: busy(progress.wbGame), cr: busy(progress.crGame), fe: false,
+    wb: busy(progress.wbGame), cr: busy(progress.crGame), fe: false, kp: false,
   };
   for (const [k, on] of Object.entries(dots)) $(`dot-${k}`).hidden = !on;
 }
@@ -730,6 +735,7 @@ document.addEventListener('keydown', (e) => {
   if (!$('view-wbgame').hidden) return wb.keydown(e);
   if (!$('view-crgame').hidden) return cr.keydown(e);
   if (!$('view-fegame').hidden) return fe.keydown(e);
+  if (!$('view-kpgame').hidden) return kp.keydown(e);
   if (!game || $('view-game').hidden) return;
   const n = current().length;
   if (e.key === 'ArrowLeft') game.selected = (game.selected + n - 1) % n;
@@ -753,6 +759,8 @@ function wire() {
   wb.wire();
   cr.wire();
   fe.wire();
+  kp.wire();
+  $('btn-open-kofferpacken').addEventListener('click', () => show('kp'));
   $('btn-open-cleverrechnen').addEventListener('click', () => show('cr'));
   $('btn-open-farbecho').addEventListener('click', () => show('fe'));
   $('btn-open-brueckenwort').addEventListener('click', () => show('bw'));
@@ -918,6 +926,12 @@ const fe = createFarbecho({
   progress: () => progress,
 });
 
-Object.assign(MODS, { wq, wk, sm, fg, ws, bw, wb, cr, fe });
+const kp = createKofferpacken({
+  $, openDialog, store, show,
+  updateCoins: (g) => updateCoins(g),
+  progress: () => progress,
+});
+
+Object.assign(MODS, { wq, wk, sm, fg, ws, bw, wb, cr, fe, kp });
 
 main();
