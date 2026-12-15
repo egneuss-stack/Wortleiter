@@ -1,5 +1,5 @@
 // Wird von scripts/build-sw.mjs erzeugt – nicht direkt bearbeiten.
-const VERSION = '2235c8e912a4';
+const VERSION = '19797e38ee45';
 const ASSETS = [
   "./",
   "./brueckenwort.json",
