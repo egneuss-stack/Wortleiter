@@ -58,7 +58,7 @@ Spielesammlung als Offline-PWA (Vanilla JS, kein Backend). Spiele: Wortleiter, W
 
 ## Kofferpacken
 - „Ich packe meinen Koffer“: App und Spieler packen abwechselnd ein Teil ein; vorher wird der ganze Koffer in Reihenfolge angetippt. Das neue Teil der App ist 2 s zu sehen (Sprechblase + Kachel leuchtet), optional vorgelesen (Web Speech, nur mit deutscher Stimme).
-- Gegenstände in `logic/koffer.js`: Leicht 12, Mittel 20, Schwer 30 (mit ähnlichen Teilen: Schuhe, Brillen, Taschen). Jedes Teil nur einmal. Punkte = Teile im Koffer nach dem letzten eigenen Zug; Rekord je Stufe, +1 🪙 je Teil darüber. Medaillen Leicht 5/8/10, Mittel 6/9/13, Schwer 5/8/11.
+- Gegenstände in `logic/koffer.js`: Leicht 16, Mittel 20, Schwer 30 (mit ähnlichen Teilen: Schuhe, Brillen, Taschen). Jedes Teil nur einmal. Punkte = Teile im Koffer nach dem letzten eigenen Zug; Rekord je Stufe, +1 🪙 je Teil darüber. Medaillen Leicht 5/8/12, Mittel 6/9/13, Schwer 5/8/11.
 
 ## Struktur
 - `public/js/logic/ladder.js`: reine Wortlogik (Zugprüfung, Graph mit Wildcard-Buckets, BFS, Tipp, Medaillen)

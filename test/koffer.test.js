@@ -21,7 +21,8 @@ test('appPick wählt nur freie Teile', () => {
 test('Medaillen, Münzen, Satz', () => {
   assert.equal(kofferMedal(4, 'leicht'), null);
   assert.equal(kofferMedal(5, 'leicht'), 'bronze');
-  assert.equal(kofferMedal(10, 'leicht'), 'gold');
+  assert.equal(kofferMedal(12, 'leicht'), 'gold');
+  assert.equal(kofferMedal(11, 'leicht'), 'silber');
   assert.equal(kofferCoins(9, 6), 3);
   assert.equal(kofferCoins(3, 6), 0);
   assert.equal(kofferSentence({ n: 'Teddy' }, true), 'Ich packe meinen Koffer und nehme mit: Teddy');

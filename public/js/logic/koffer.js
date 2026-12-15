@@ -1,7 +1,7 @@
 // Kofferpacken: reine Logik. App und Spieler packen abwechselnd ein Teil ein; vorher muss der
 // ganze Koffer in der richtigen Reihenfolge wiederholt werden.
 
-// Reihenfolge zählt: Leicht nimmt die ersten 12, Mittel 20, Schwer alle (mit ähnlichen Teilen).
+// Reihenfolge zählt: Leicht nimmt die ersten 16, Mittel 20, Schwer alle (mit ähnlichen Teilen).
 export const KOFFER_ITEMS = [
   { e: '👕', n: 'T-Shirt' }, { e: '🪥', n: 'Zahnbürste' }, { e: '🧦', n: 'Socken' }, { e: '🕶️', n: 'Sonnenbrille' },
   { e: '🧸', n: 'Teddy' }, { e: '📚', n: 'Buch' }, { e: '🩳', n: 'Badehose' }, { e: '🧢', n: 'Kappe' },
@@ -14,7 +14,7 @@ export const KOFFER_ITEMS = [
 ];
 
 export const KOFFER_STAGES = {
-  leicht: { label: 'Leicht', items: 12, cols: 4, medals: { bronze: 5, silber: 8, gold: 10 } },
+  leicht: { label: 'Leicht', items: 16, cols: 4, medals: { bronze: 5, silber: 8, gold: 12 } },
   mittel: { label: 'Mittel', items: 20, cols: 4, medals: { bronze: 6, silber: 9, gold: 13 } },
   schwer: { label: 'Schwer', items: 30, cols: 5, medals: { bronze: 5, silber: 8, gold: 11 } },
 };
