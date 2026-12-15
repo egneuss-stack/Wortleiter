@@ -13,6 +13,8 @@ import { createFourGroups } from './fourgroups.js';
 import { createWortsalat } from './wortsalat.js';
 import { createBrueckenwort } from './brueckenwort.js';
 import { createWortblitz } from './wortblitz.js';
+import { createCleverRechnen } from './cleverrechnen.js';
+import { createFarbecho } from './farbecho.js';
 import { openTutorial, TUTORIALS } from './tutorial.js';
 
 const $ = (id) => document.getElementById(id);
@@ -42,7 +44,7 @@ window.addEventListener('appinstalled', () => {
   if (b) b.hidden = true;
 });
 
-const GAME_TITLE = { wl: 'Wortleiter', wq: 'Wortquiz', wk: 'Wortknacker', sm: 'Schätz-ma', fg: '4 Groups', ws: 'Wortsalat', bw: 'Brückenwort', wb: 'Wortblitz' };
+const GAME_TITLE = { wl: 'Wortleiter', wq: 'Wortquiz', wk: 'Wortknacker', sm: 'Schätz-ma', fg: '4 Groups', ws: 'Wortsalat', bw: 'Brückenwort', wb: 'Wortblitz', cr: 'Clever-Rechnen', fe: 'Farbecho' };
 
 // ---------- Daten ----------
 async function loadJSON(path) {
@@ -74,7 +76,7 @@ function medalStar(m, cls = '') {
 }
 
 // ---------- Navigation ----------
-const VIEWS = ['hub', 'wl', 'levels', 'game', 'stats', 'wq', 'wqgame', 'wk', 'wkgame', 'sm', 'smgame', 'fg', 'fggame', 'ws', 'wsgame', 'bw', 'bwgame', 'wb', 'wbgame'];
+const VIEWS = ['hub', 'wl', 'levels', 'game', 'stats', 'wq', 'wqgame', 'wk', 'wkgame', 'sm', 'smgame', 'fg', 'fggame', 'ws', 'wsgame', 'bw', 'bwgame', 'wb', 'wbgame', 'cr', 'crgame', 'fe', 'fegame'];
 // Spiele mit eigenem Modul: Kürzel → Instanz (wird unten gefüllt)
 const MODS = {};
 
@@ -89,7 +91,10 @@ function show(view, opts = {}) {
   if (view === 'ws' || view === 'wsgame') currentGame = 'ws';
   if (view === 'bw' || view === 'bwgame') currentGame = 'bw';
   if (view === 'wb' || view === 'wbgame') currentGame = 'wb';
+  if (view === 'cr' || view === 'crgame') currentGame = 'cr';
+  if (view === 'fe' || view === 'fegame') currentGame = 'fe';
   if (view !== 'wbgame') wb.pause();
+  if (view !== 'fegame') fe.pause();
   for (const v of VIEWS) $(`view-${v}`).hidden = view !== v;
   $('btn-back').hidden = view === 'hub';
   $('app-title').textContent = view === 'hub' ? 'Spielekiste' : GAME_TITLE[currentGame];
@@ -108,6 +113,8 @@ function show(view, opts = {}) {
   if (view === 'ws') { ws.renderOverview(); firstVisit('ws'); }
   if (view === 'bw') { bw.renderOverview(); firstVisit('bw'); }
   if (view === 'wb') { wb.renderOverview(); firstVisit('wb'); }
+  if (view === 'cr') { cr.renderOverview(); firstVisit('cr'); }
+  if (view === 'fe') { fe.renderOverview(); firstVisit('fe'); }
   window.scrollTo(0, 0);
 }
 
@@ -123,22 +130,22 @@ function goBack() {
   if (currentView === 'wsgame') return show('levels', { stage: ws.game?.stage || currentStage });
   if (currentView === 'bwgame') return show('levels', { stage: bw.game?.stage || currentStage });
   if (currentView === 'wbgame') return show('levels', { stage: wb.game?.stage || currentStage });
+  if (currentView === 'crgame') return show('levels', { stage: cr.game?.stage || currentStage });
+  if (currentView === 'fegame') return show('fe');
   if (currentView === 'levels') return show(currentGame);
   show(currentView === 'stats' ? 'wl' : 'hub');
 }
 
 // ---------- Spielekiste ----------
 function renderHub() {
-  const total = Object.keys(DIFFICULTIES).reduce((a, k) => a + stagePoints(progress.levels[k]), 0);
-  const max = Object.keys(DIFFICULTIES).reduce((a, k) => a + maxPoints(k), 0);
-  $('hub-wl-info').textContent = `${total}/${max} ⭐ · Tagesrätsel + ${max / 3} Level`;
-  $('hub-wq-info').textContent = wq.hubInfo();
-  $('hub-wk-info').textContent = wk.hubInfo();
-  $('hub-sm-info').textContent = sm.hubInfo();
-  $('hub-fg-info').textContent = fg.hubInfo();
-  $('hub-ws-info').textContent = ws.hubInfo();
-  $('hub-bw-info').textContent = bw.hubInfo();
-  $('hub-wb-info').textContent = wb.hubInfo();
+  // Roter Punkt: in diesem Spiel läuft noch eine Runde
+  const busy = (g) => !!g && !g.done;
+  const dots = {
+    wl: busy(progress.game) && progress.game.puzzle?.v === 2, wq: busy(progress.wqGame), wk: busy(progress.wkGame),
+    sm: busy(progress.smGame), fg: busy(progress.fgGame), ws: busy(progress.wsGame), bw: busy(progress.bwGame),
+    wb: busy(progress.wbGame), cr: busy(progress.crGame), fe: false,
+  };
+  for (const [k, on] of Object.entries(dots)) $(`dot-${k}`).hidden = !on;
 }
 
 // ---------- Wortleiter-Übersicht ----------
@@ -721,6 +728,8 @@ document.addEventListener('keydown', (e) => {
   if (!$('view-wsgame').hidden) return ws.keydown(e);
   if (!$('view-bwgame').hidden) return bw.keydown(e);
   if (!$('view-wbgame').hidden) return wb.keydown(e);
+  if (!$('view-crgame').hidden) return cr.keydown(e);
+  if (!$('view-fegame').hidden) return fe.keydown(e);
   if (!game || $('view-game').hidden) return;
   const n = current().length;
   if (e.key === 'ArrowLeft') game.selected = (game.selected + n - 1) % n;
@@ -742,6 +751,10 @@ function wire() {
   ws.wire();
   bw.wire();
   wb.wire();
+  cr.wire();
+  fe.wire();
+  $('btn-open-cleverrechnen').addEventListener('click', () => show('cr'));
+  $('btn-open-farbecho').addEventListener('click', () => show('fe'));
   $('btn-open-brueckenwort').addEventListener('click', () => show('bw'));
   $('btn-open-wortblitz').addEventListener('click', () => show('wb'));
   $('btn-open-wortsalat').addEventListener('click', () => show('ws'));
@@ -783,7 +796,7 @@ async function main() {
   wire();
   updateCoins();
   try {
-    await Promise.all([loadData(), wq.load(), wk.load(), sm.load(), fg.load(), ws.load(), bw.load(), wb.load()]);
+    await Promise.all([loadData(), wq.load(), wk.load(), sm.load(), fg.load(), ws.load(), bw.load(), wb.load(), cr.load(), fe.load()]);
   } catch (err) {
     document.body.insertAdjacentHTML('beforeend', `<p class="message error">Daten konnten nicht geladen werden: ${err.message}</p>`);
     return;
@@ -796,7 +809,10 @@ async function main() {
   const savedWs = progress.wsGame;
   const savedBw = progress.bwGame;
   const savedWb = progress.wbGame;
-  if (savedWb && !savedWb.done && (currentStage = savedWb.stage) && wb.resume(savedWb)) {
+  const savedCr = progress.crGame;
+  if (savedCr && !savedCr.done && (currentStage = savedCr.stage) && cr.resume(savedCr)) {
+    // Clever-Rechnen-Aufgabe fortsetzen
+  } else if (savedWb && !savedWb.done && (currentStage = savedWb.stage) && wb.resume(savedWb)) {
     // Wortblitz-Runde fortsetzen (pausiert)
   } else if (savedBw && !savedBw.done && (currentStage = savedBw.stage) && bw.resume(savedBw)) {
     // Brückenwort-Rätsel fortsetzen
@@ -890,6 +906,18 @@ const wb = createWortblitz({
   progress: () => progress,
 });
 
-Object.assign(MODS, { wq, wk, sm, fg, ws, bw, wb });
+const cr = createCleverRechnen({
+  $, openDialog, store, show,
+  updateCoins: (g) => updateCoins(g),
+  progress: () => progress,
+});
+
+const fe = createFarbecho({
+  $, openDialog, store, show,
+  updateCoins: (g) => updateCoins(g),
+  progress: () => progress,
+});
+
+Object.assign(MODS, { wq, wk, sm, fg, ws, bw, wb, cr, fe });
 
 main();

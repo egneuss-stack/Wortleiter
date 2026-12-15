@@ -6,6 +6,8 @@ import { SCHAETZ_COINS, SCHAETZ_HINT_COST } from './logic/schaetz.js';
 import { GROUP_COINS, GROUP_HINT_COST } from './logic/groups.js';
 import { BRUECKE_HINT_LETTER, BRUECKE_HINT_SOLVE, BRUECKE_COINS, BRUECKE_GOLD_BONUS } from './logic/bruecke.js';
 import { BLITZ_STAGES, BLITZ_COINS, BLITZ_FULL_BONUS } from './logic/blitz.js';
+import { RECHNEN_COINS, RECHNEN_HINT_COST, RECHNEN_SILBER, RECHNEN_BRONZE } from './logic/rechnen.js';
+import { ECHO_STAGES } from './logic/echo.js';
 import { SALAT_HINT_FIRST, SALAT_HINT_WORD, SALAT_BONUS_GOLD, SALAT_BONUS_MAX } from './logic/salat.js';
 
 const UP = (ch) => (ch === 'ß' ? 'ẞ' : ch.toUpperCase());
@@ -40,7 +42,7 @@ const medal = (m, t) => `<div class="demo-medal"><span class="medal-star medal-$
 export const TUTORIALS = {
   hub: () => [
     { icon: '🎲', title: 'Willkommen in der Spielekiste', html: '<p>Kleine Rätsel für zwischendurch – offline, werbefrei und kostenlos.</p>',
-      visual: '<div class="demo-games"><span>🪜<b>Wortleiter</b></span><span>🧩<b>Wortquiz</b></span><span>🔐<b>Wortknacker</b></span><span>🤔<b>Schätz-ma</b></span><span>🗂️<b>4 Groups</b></span><span>🥗<b>Wortsalat</b></span><span>🌉<b>Brückenwort</b></span><span>⚡<b>Wortblitz</b></span></div>' },
+      visual: '<div class="demo-games"><span>🪜<b>Wortleiter</b></span><span>🧩<b>Wortquiz</b></span><span>🔐<b>Wortknacker</b></span><span>🤔<b>Schätz-ma</b></span><span>🗂️<b>4 Groups</b></span><span>🥗<b>Wortsalat</b></span><span>🌉<b>Brückenwort</b></span><span>⚡<b>Wortblitz</b></span><span>🧮<b>Clever-Rechnen</b></span><span>🎨<b>Farbecho</b></span></div>' },
     { icon: '🪙', title: 'Münzen für alle Spiele', html: '<p>Beim Lösen sammelst du Münzen. Sie gelten in <strong>jedem</strong> Spiel – zum Beispiel für Tipps, wenn du festhängst.</p><p class="muted small">Tippe oben auf die Münzen, um zu sehen, wofür es welche gibt.</p>',
       visual: '<div class="demo-coin">🪙 <b>+5</b></div>' },
     { icon: '⭐', title: 'Sterne sammeln', html: '<p>Jedes Spiel hat Stufen mit vielen Rätseln. Für gelöste Rätsel gibt es Sterne oder Häkchen – je besser, desto mehr.</p>',
@@ -167,7 +169,29 @@ export const TUTORIALS = {
       visual: `<div class="demo-medals col">${medal('gold', 'Gold')}${medal('silber', 'Silber')}${medal('bronze', 'Bronze')}</div>` },
     { icon: '⏸', title: 'Pause', html: '<p>Die Uhr startet erst mit <strong>▶ Starten</strong>. Verlässt du die App, hält sie an – die Buchstaben werden so lange verdeckt.</p><p>Nach der Runde siehst du nur, <strong>wie viele</strong> Wörter es noch gibt. Mit 👁 <strong>Alle Lösungen zeigen</strong> siehst du sie alle – danach ist das Level aber nicht mehr spielbar.</p>' },
   ],
-};/**
+  cr: () => [
+    { icon: '🧮', title: 'Clever-Rechnen', html: '<p>Triff die <strong>Zielzahl</strong> mit den gegebenen Zahlen. Jede Zahl darfst du <strong>höchstens einmal</strong> benutzen – du musst aber nicht alle nehmen.</p><p class="muted small">Jede Aufgabe ist genau lösbar.</p>',
+      visual: '<div class="demo-cr"><b>Ziel 178</b><div><span>7</span><span>25</span><span>3</span><span>2</span><span>9</span><span>1</span></div></div>' },
+    { icon: '👆', title: 'So rechnest du', html: '<p>Tippe eine Zahl, dann <strong>+ − × ÷</strong>, dann die zweite Zahl. Das Ergebnis wird eine neue Zahl, mit der du weiterrechnen kannst. ↶ nimmt einen Schritt zurück.</p>',
+      visual: '<div class="demo-cr"><div><span class="sel">7</span><span>×</span><span>25</span></div><p class="demo-ok">7 × 25 = 175</p></div>' },
+    { icon: '🔢', title: 'Nur ganze Zahlen', html: '<p>Es gibt keine Brüche und nichts unter 1: Minus nur, wenn das Ergebnis größer als 0 ist, Geteilt nur, wenn es glatt aufgeht.</p><p>Bei <strong>Schwer</strong> gibt es zusätzlich <strong>x²</strong> und <strong>√</strong> – tippe eine Zahl an und dann x² oder √.</p>',
+      visual: '<p class="demo-ok">√36 = 6 · 7² = 49</p>' },
+    { icon: '✅', title: 'Punkt vor Strich', html: '<p>Triffst du genau, siehst du deinen Weg als Formel – Punkt vor Strich, Klammern nur wo nötig.</p>',
+      visual: '<p class="demo-ok">7 × 25 + 3 = 178<br>(7 + 3) × 25 = 250</p>' },
+    { icon: '🏅', title: 'Medaillen', html: `<p>Genau getroffen: Gold. Nicht genau? Mit <strong>✓ Abgeben</strong> zählt dein nächstes Ergebnis: bis ${RECHNEN_SILBER} daneben Silber, bis ${RECHNEN_BRONZE} Bronze.</p><p>💡 <strong>Tipp</strong> für ${RECHNEN_HINT_COST} 🪙 zeigt den ersten Schritt – dann höchstens Silber.</p><p class="muted small">Münzen: Bronze ${RECHNEN_COINS.bronze}, Silber ${RECHNEN_COINS.silber}, Gold ${RECHNEN_COINS.gold} 🪙. Nochmal spielen geht immer – bei Verbesserung gibt es die Differenz.</p>`,
+      visual: `<div class="demo-medals col">${medal('gold', 'Gold – genau')}${medal('silber', `Silber – bis ${RECHNEN_SILBER} daneben`)}${medal('bronze', `Bronze – bis ${RECHNEN_BRONZE} daneben`)}</div>` },
+  ],
+  fe: () => [
+    { icon: '🎨', title: 'Farbecho', html: '<p>Die Felder leuchten nacheinander auf. Tippe sie danach in <strong>derselben Reihenfolge</strong> nach.</p>',
+      visual: '<div class="demo-fe"><span style="--c:#ef4444" class="lit">●</span><span style="--c:#3b82f6">▲</span><span style="--c:#22c55e">■</span><span style="--c:#facc15" class="lit">◆</span></div>' },
+    { icon: '📈', title: 'Immer länger', html: '<p>Jede Runde kommt ein Feld dazu – und es wird ein bisschen schneller. Beim ersten Fehler ist Schluss. Deine Punkte: die längste Folge, die du geschafft hast.</p>' },
+    { icon: '🔊', title: 'Töne', html: '<p>Jedes Feld hat einen eigenen Ton – das hilft beim Merken. Mit 🔊 / 🔇 schaltest du sie an oder aus.</p><p class="muted small">Die Symbole auf den Feldern helfen, wenn Farben schwer zu unterscheiden sind.</p>' },
+    { icon: '🏅', title: 'Rekorde und Münzen', html: `<p>Jede Stufe hat ihren eigenen Rekord. Für jedes Feld über deinem alten Rekord gibt es +1 🪙.</p><p class="muted small">Leicht ${ECHO_STAGES.leicht.fields} Felder · Mittel ${ECHO_STAGES.mittel.fields} · Schwer ${ECHO_STAGES.schwer.fields}</p>`,
+      visual: `<div class="demo-medals col">${['gold', 'silber', 'bronze'].map((m) => medal(m, `Leicht ab ${ECHO_STAGES.leicht.medals[m]} Feldern`)).join('')}</div>` },
+  ],
+};
+
+/**
  * Öffnet eine Anleitung zum Durchblättern im gemeinsamen Dialog.
  * @param {{openDialog: Function, $: Function}} ctx
  */

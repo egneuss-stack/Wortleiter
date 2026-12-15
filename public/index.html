@@ -23,47 +23,48 @@
   </header>
 
   <main id="view-hub" class="view">
-    <p class="hub-intro">Wähle ein Spiel</p>
-    <button class="game-card wortleiter" id="btn-open-wortleiter">
-      <span class="game-icon">🪜</span>
-      <span class="game-text"><strong>Wortleiter</strong><span id="hub-wl-info">Ein Buchstabe pro Zug</span></span>
-      <span class="chev">›</span>
-    </button>
-    <button class="game-card wortquiz" id="btn-open-wortquiz">
-      <span class="game-icon">🧩</span>
-      <span class="game-text"><strong>Wortquiz</strong><span id="hub-wq-info">Rätsel mit Hinweisen</span></span>
-      <span class="chev">›</span>
-    </button>
-    <button class="game-card wortknacker" id="btn-open-wortknacker">
-      <span class="game-icon">🔐</span>
-      <span class="game-text"><strong>Wortknacker</strong><span id="hub-wk-info">Wörter mit Farb-Hinweisen</span></span>
-      <span class="chev">›</span>
-    </button>
-    <button class="game-card schaetzma" id="btn-open-schaetzma">
-      <span class="game-icon">🤔</span>
-      <span class="game-text"><strong>Schätz-ma</strong><span id="hub-sm-info">Verrückte Fakten schätzen</span></span>
-      <span class="chev">›</span>
-    </button>
-    <button class="game-card fourgroups" id="btn-open-fourgroups">
-      <span class="game-icon">🗂️</span>
-      <span class="game-text"><strong>4 Groups</strong><span id="hub-fg-info">Finde die vier Vierergruppen</span></span>
-      <span class="chev">›</span>
-    </button>
-    <button class="game-card wortsalat" id="btn-open-wortsalat">
-      <span class="game-icon">🥗</span>
-      <span class="game-text"><strong>Wortsalat</strong><span id="hub-ws-info">Wörter im Buchstabensalat</span></span>
-      <span class="chev">›</span>
-    </button>
-    <button class="game-card brueckenwort" id="btn-open-brueckenwort">
-      <span class="game-icon">🌉</span>
-      <span class="game-text"><strong>Brückenwort</strong><span id="hub-bw-info">Finde das Wort dazwischen</span></span>
-      <span class="chev">›</span>
-    </button>
-    <button class="game-card wortblitz" id="btn-open-wortblitz">
-      <span class="game-icon">⚡</span>
-      <span class="game-text"><strong>Wortblitz</strong><span id="hub-wb-info">Wörter gegen die Uhr</span></span>
-      <span class="chev">›</span>
-    </button>
+    <div class="app-grid">
+      <button class="app-tile" id="btn-open-wortleiter">
+        <span class="app-icon wortleiter">🪜<i class="app-dot" id="dot-wl" hidden></i></span>
+        <span class="app-name">Wortleiter</span>
+      </button>
+      <button class="app-tile" id="btn-open-wortquiz">
+        <span class="app-icon wortquiz">🧩<i class="app-dot" id="dot-wq" hidden></i></span>
+        <span class="app-name">Wortquiz</span>
+      </button>
+      <button class="app-tile" id="btn-open-wortknacker">
+        <span class="app-icon wortknacker">🔐<i class="app-dot" id="dot-wk" hidden></i></span>
+        <span class="app-name">Wortknacker</span>
+      </button>
+      <button class="app-tile" id="btn-open-schaetzma">
+        <span class="app-icon schaetzma">🤔<i class="app-dot" id="dot-sm" hidden></i></span>
+        <span class="app-name">Schätz-ma</span>
+      </button>
+      <button class="app-tile" id="btn-open-fourgroups">
+        <span class="app-icon fourgroups">🗂️<i class="app-dot" id="dot-fg" hidden></i></span>
+        <span class="app-name">4 Groups</span>
+      </button>
+      <button class="app-tile" id="btn-open-wortsalat">
+        <span class="app-icon wortsalat">🥗<i class="app-dot" id="dot-ws" hidden></i></span>
+        <span class="app-name">Wortsalat</span>
+      </button>
+      <button class="app-tile" id="btn-open-brueckenwort">
+        <span class="app-icon brueckenwort">🌉<i class="app-dot" id="dot-bw" hidden></i></span>
+        <span class="app-name">Brückenwort</span>
+      </button>
+      <button class="app-tile" id="btn-open-wortblitz">
+        <span class="app-icon wortblitz">⚡<i class="app-dot" id="dot-wb" hidden></i></span>
+        <span class="app-name">Wortblitz</span>
+      </button>
+      <button class="app-tile" id="btn-open-cleverrechnen">
+        <span class="app-icon cleverrechnen">🧮<i class="app-dot" id="dot-cr" hidden></i></span>
+        <span class="app-name">Clever-Rechnen</span>
+      </button>
+      <button class="app-tile" id="btn-open-farbecho">
+        <span class="app-icon farbecho">🎨<i class="app-dot" id="dot-fe" hidden></i></span>
+        <span class="app-name">Farbecho</span>
+      </button>
+    </div>
     <p class="footnote">Spielekiste · frei &amp; werbefrei</p>
     <button class="install-btn" id="btn-install" hidden>📲 App installieren</button>
   </main>
@@ -299,6 +300,71 @@
       </div>
     </div>
     <div class="wb-found" id="wb-found"></div>
+  </main>
+
+  <main id="view-cr" class="view" hidden>
+    <section class="card wq-intro">
+      <h2>🧮 Clever-Rechnen</h2>
+      <p class="muted">Triff die Zielzahl mit den gegebenen Zahlen. Jede Zahl darfst du höchstens einmal benutzen – es gibt nur ganze Zahlen über 0. Jede Aufgabe ist genau lösbar.</p>
+    </section>
+    <section class="levels" id="cr-stages"></section>
+  </main>
+
+  <main id="view-crgame" class="view" hidden>
+    <div class="goal-bar">
+      <span class="tag" id="cr-label"></span>
+      <span class="muted" id="cr-counter"></span>
+    </div>
+    <section class="cr-goal"><span>Ziel</span><strong id="cr-target"></strong></section>
+    <p class="cr-tip" id="cr-tip" hidden></p>
+    <div class="cr-tiles" id="cr-tiles" aria-label="Zahlen"></div>
+    <div class="cr-ops" id="cr-ops">
+      <button class="btn cr-op" data-op="+">+</button>
+      <button class="btn cr-op" data-op="−">−</button>
+      <button class="btn cr-op" data-op="×">×</button>
+      <button class="btn cr-op" data-op="÷">÷</button>
+      <button class="btn cr-op" data-op="²">x²</button>
+      <button class="btn cr-op" data-op="√">√</button>
+    </div>
+    <div class="message" id="cr-message" role="status" aria-live="polite"></div>
+    <div class="cr-solution card" id="cr-solution" hidden></div>
+    <div class="actions" id="cr-actions">
+      <button class="btn small" id="cr-undo">↶ Zurück</button>
+      <button class="btn small" id="cr-hint">💡 Tipp</button>
+      <button class="btn small primary" id="cr-submit">✓ Abgeben</button>
+    </div>
+    <div class="row" id="cr-after" hidden>
+      <button class="btn" id="cr-list">Liste</button>
+      <button class="btn" id="cr-retry">↻ Nochmal</button>
+      <button class="btn primary" id="cr-next">Weiter ›</button>
+    </div>
+    <ol class="cr-steps" id="cr-steps" hidden></ol>
+  </main>
+
+  <main id="view-fe" class="view" hidden>
+    <section class="card wq-intro">
+      <h2>🎨 Farbecho</h2>
+      <p class="muted">Die Felder leuchten nacheinander auf – tippe sie in derselben Reihenfolge nach. Jede Runde kommt ein Feld dazu, und es wird schneller.</p>
+    </section>
+    <section class="levels" id="fe-stages"></section>
+    <p class="center"><button class="link-btn" id="fe-sound-toggle">🔊 Töne an</button></p>
+  </main>
+
+  <main id="view-fegame" class="view" hidden>
+    <div class="goal-bar">
+      <span class="tag" id="fe-label"></span>
+      <button class="link-btn" id="fe-sound" aria-label="Töne an/aus">🔊</button>
+    </div>
+    <p class="fe-score" id="fe-score"></p>
+    <div class="fe-stage">
+      <div class="fe-board" id="fe-board"></div>
+      <div class="fe-overlay" id="fe-start-wrap"><button class="btn primary" id="fe-start">▶ Starten</button><button class="btn primary" id="fe-pause" hidden>▶ Weiter</button></div>
+    </div>
+    <div class="message" id="fe-message" role="status" aria-live="polite"></div>
+    <div class="row" id="fe-after" hidden>
+      <button class="btn" id="fe-list">Stufen</button>
+      <button class="btn primary" id="fe-retry">↻ Nochmal</button>
+    </div>
   </main>
 
   <main id="view-ws" class="view" hidden>
